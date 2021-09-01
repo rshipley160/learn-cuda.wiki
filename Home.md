@@ -21,5 +21,5 @@
 11. Performance Experiment: Increasing the Amount of Graph Nodes
 12. CUDA Graph API
 13. Synchronization & Dependencies Inside CUDA Graphs
-14. Using Host Functions in Graphs & Streams
+14. [Using Host Functions in Graphs & Streams](https://github.com/rshipley160/learn-cuda/wiki/Using-Host-Functions-in-Graphs-&-Streams)
 15. Graph API Node Glossary & Usage Examples
