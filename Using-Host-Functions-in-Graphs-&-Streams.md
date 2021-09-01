@@ -3,7 +3,7 @@ The simplest way to accomplish this is to synchronize the stream(s) that need th
 ```cuda
 // Create and initialize stream object
 cudaStream_t cudaStream;
-cudaStreamCreate(&cudaStream)
+cudaStreamCreate(&cudaStream);
 
 // Launch task one on cudaStream with 1 block of 256 threads
 kernelTaskOne<<<1, 256, 0, cudaStream>>>();
