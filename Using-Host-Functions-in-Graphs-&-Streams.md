@@ -17,4 +17,4 @@ hostFunc();
 // Execute next stream task
 kernelTaskTwo<<<1, 256, 0, cudaStream>>>();
 ```
-You may notice that no synchronization or barrier is needed between the host function and the second kernel task. This is because all code running in the default stream (also called )is synchronous with respect to that stream
+You may notice that no synchronization or barrier is needed between the host function and the second kernel task. This is because all code running in the default stream (also called stream 0) is synchronous with respect to that stream
