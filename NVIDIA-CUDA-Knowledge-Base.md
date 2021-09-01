@@ -1,0 +1,25 @@
+# NVIDIA CUDA Knowledge Base
+## Fundamental CUDA Concepts
+1. Introduction to Parallel Computing and GPUs
+2. GPU Architecture
+3. Basic CUDA Syntax
+4. Memory Management on the GPU
+5. Performance Experiment: On-GPU vs Off-GPU Bandwidth
+6. Thread and block scheduling
+7. Common parallel applications
+## Asynchronous Computing Using CUDA
+1. Introduction to Asynchronous Computing
+2. CUDA Streams
+3. Asynchronous Memory Transfers
+4. Performance Experiment: Multi-stream Parallelism
+5. Thread, Stream, and Device Synchronization
+6. Event-Based Synchronization and Dependencies
+7. Performance Experiment: Event-Based Synchronization vs Explicit Synchronization
+8. The Graph Model
+9. Creating a CUDA Graph using Stream Capture
+10. Performance Experiment: Graphs vs Streams vs Synchronous Kernels
+11. Performance Experiment: Increasing the Amount of Graph Nodes
+12. CUDA Graph API
+13. Synchronization & Dependencies Inside CUDA Graphs
+14. Using Host Functions in Graphs & Streams
+15. Graph API Node Glossary & Usage Examples
