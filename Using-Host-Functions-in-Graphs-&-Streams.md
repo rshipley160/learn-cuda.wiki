@@ -8,7 +8,7 @@ cudaStreamCreate(&cudaStream)
 // Launch task one on cudaStream with 1 block of 256 threads
 kernelTaskOne<<<1, 256, 0, cudaStream>>>();
 
-// Synchronize cudaStream so that kernelTaskOne completes
+// Synchronize cudaStream so that we kernelTaskOne is complete
 cudaStreamSynchronize(cudaStream);
 
 // Launch host function
