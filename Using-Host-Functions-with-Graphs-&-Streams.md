@@ -1,46 +1,127 @@
-## Stream-wide synchronization
-There are sometimes occasions in which a CPU task needs to be performed during the course of a stream or graph's execution.  
-The simplest way to accomplish this is to synchronize the stream(s) that the host function should allow to complete before it runs. Assuming that `kernelTaskOne`, `kernelTaskTwo`, and `hostFunc` are already defined, the code below shows how to schedule a CPU process between stream processes using explicit synchronization.
+## Overview
+There are sometimes occasions in which a CPU task needs to be performed during the course of executing a set of streams or a graph, which may initially seem problematic because stream and graph execution are intrinsically asynchronous from the CPU's point of view, but by the end of this article we will have implemented the following methods for launching CPU functions in-between GPU kernels:
+1. Stream-wide Synchronization
+2. Stream Callbacks
+3. Host Nodes for CUDA Graphs
+
+## Setup
+To illustrate these three methods of scheduling CPU tasks, we are going to implement multiple versions of a program which uses both host and device functions in order to come up with a list of all prime numbers less than a given value. This prime number algorithm has three basic steps:
+1. Run a kernel for each prime number between 2 and 10 (2, 3, 5, and 7) that simply stores the modulus of each thread's rank (0-511) into an array.
+2. Run another set of kernels that calculates the element-wise product of these 4 arrays
+3. Run a host function that scans through the final array for non-zero elements and records them.  
+We then repeat steps 1-3 using the list of prime numbers obtained in order to validate that they are actually prime. 121, for example, would be flagged as prime on the first pass since 11 is excluded from the list of factors checked on that pass, but would be caught the second time because 11 will have been added to the list of prime numbers by step 3.  
+  
+From these definitions, we can formulate our three essential functions
 ```cuda
-// Create and initialize stream object
-cudaStream_t cudaStream;
-cudaStreamCreate(&cudaStream);
-
-// Launch task one on cudaStream with 1 block of 256 threads
-kernelTaskOne<<<1, 256, 0, cudaStream>>>();
-
-// Synchronize cudaStream so that we kernelTaskOne is complete
-cudaStreamSynchronize(cudaStream);
-
-// Launch host function
-hostFunc();
-
-// Execute next stream task
-kernelTaskTwo<<<1, 256, 0, cudaStream>>>();
-```
-You may notice that no synchronization or barrier is needed between the host function and the second kernel task. This is because all code running in the default stream (also called stream 0) is synchronous with respect to that stream, including GPU-bound tasks like kernel launch.  
-## Using CPU functions in a multi-stream environment
-Using the same approach and function names as the previous segment, here is an example of how the same stream synchronization method can be applied in a multi-stream environment.  
-```cuda
-// Create and initialize both streams
-cudaStream_t streamOne, streamTwo;
-cudaStreamCreate(&streamOne);
-cudaStreamCreate(&streamTwo);
-
-// Launch task one on both streams with 1 block of 256 threads
-kernelTaskOne<<<1, 256, 0, streamOne>>>();
-kernelTaskOne<<<1, 256, 0, streamTwo>>>();
-
-/* 
-    Both instances of kernelTaskOne will now execute simultaneously
-    We have no guarantees as to when each will complete
+// Step 1
+/*
+    Fills the remainders array with the results of n % divisor for n from 0 to maxDividend - 1
+    Assumes a 1-dimensional block and grid configuration
 */
+__global__ void knModulo(int divisor, int *remainders, int maxDividend)
+{
+    // The unique rank of each thread
+    int rank = blockIdx.x * blockDim.x + threadIdx.x;
 
-// Synchronize both streams
-cudaStreamSynchronize(streamOne);
-cudaStreamSynchronize(streamTwo);
+    // Thread guard to prevent illegal memory accesses
+    if (rank > maxDividend)
+        return;
 
-// Both streams have now completed their processing and the host task can begin
-hostFunc();
+    remainder[rank] = rank % divisor;
+}
+
+// Step 2
+// Calculates element-wise product of two arrays and stores results in dstArray
+__global__ void knDotProduct(int *dstArray, int *otherArray)
+{
+    // The unique rank of each thread
+    int rank = blockIdx.x * blockDim.x + threadIdx.x;
+
+    // Thread guard to prevent illegal memory accesses
+    if (rank > maxDividend)
+        return;
+
+    dstArray[rank] = dstArray[rank] * otherArray[rank];
+}
+
+// Step 3
+/*
+    Returns the indices of all non-zero elements in srcArray as elements of destArray in ascending order
+    If the size of destArray is insufficient, all remaining elements will be discarded
+    destSize will be overwritten with the number of elements in destArray
+*/
+void getNonZeroElements(int *srcArray, int srcSize, int *destArray, int *destSize)
+{
+    *destSize = 0;
+    for(int srcIndex = 0; srcIndex < srcSize; srcIndex++)
+    {
+        if (srcArray[srcIndex] != 0)
+        {
+            destArray[*destSize] = srcIndex;
+            *destSize = *destSize + 1;
+        }
+    }
+}
 ```
-Note that in this example, we assume that both instances of `kernelTaskOne` have to be complete before the CPU function can run, but we could just as easily remove one of the `cudaStreamSynchronize` calls if we only have to wait on a single stream. This would allow for the unsynchronized stream and the host function to run asynchronously with respect to one another, which could lead to a need for further synchronization in this program.
+In addition, we will also define a function that will allow us to gather our list of prime elements into a new array for our second pass:
+```cuda
+// Returns a newly allocated array of size numElements containing the elements found at the srcIndices in the srcArray
+int* gatherElements(int *srcArray, int *srcIndices, int numElements)
+{
+    int *gatheredElements = (int *) malloc(sizeof(int)*numElements);
+    for (int elemIndex = 0; elemIndex < numElements; elemIndex++)
+    {
+        gatheredElements[elemIndex] = srcArray[srcIndices[elemIndex]];
+    }
+
+    return gatheredElements;
+}
+```
+With these four functions defined, we can now move on to implementing our prime-finder programs and learning about the different options for launching CPU functions during GPU kernel execution
+
+## Stream-wide Synchronization
+The simplest way to synchronize stream and host execution is to explicitly synchronize the stream(s) that the host function should allow to complete before it runs. In abstract, it looks something like this:
+```cuda
+kernelFunc<<<numBlocks, numThreads, 0, stream>>>();
+
+// Make host execution stream wait until stream processing is complete
+cudaStreamSynchronize(stream);
+
+hostFunc();
+
+kernelFuncTwo<<<numBlocks, numThreads, 0, stream>>>();
+```
+You should take away two things from this pseudocode example: 
+1. We are using the `cudaStreamSynchronize` function covered in earlier tutorials to delay execution of the host stream. Unlike events, using this method will cause the host stream to wait until the _entire_ stream has finished processing, meaning that all kernels launched prior to that point will complete before the host function can run.
+2. There is no synchronization method between the host function call and the second kernel launch. This is because the host function and the kernel launch for the second kernel both take place on the host execution stream and therefore are completed sequentially. Once the second kernel is launched, the GPU is once again running asynchronously to the CPU.  
+
+With that in mind, let's start writing our prime-finder program, step by step.  
+First we'll get the boring stuff out of the way: declaring our variables, allocating memory, and creating/initializing stream objects:
+```cuda
+// The number of threads to launch our kernel with
+// Also the upper bound of our primes search
+const int NUM_THREADS = 512;
+
+// Our initial list of prime numbers < 10
+int numPrimes = 4;
+int h_primes[numPrimes] = {2, 3, 5, 7};
+
+// Allocate device memory for modulo operation remainders for each of our initial prime numbers
+int *d_modulo_remainders[4];
+for (int i = 0; i < 4; i++)
+    cudaMalloc(&d_modulo_remainders[i], sizeof(int)*NUM_THREADS);
+
+// Create & initialize one stream for each of the initial primes
+cudaStream_t streams[4];
+for (int i = 0; i < 4; i++)
+    cudaStreamCreate(&streams[i]);
+
+```
+
+Next we'll launch our modulo kernels, providing each one with the stream it will run on (`streams[primeIndex]`), the prime number it will use as its divisor (`h_primes[primeIndex]`), the remainders array it will fill (`d_modulo_remainders[primeIndex]`) and the maximum number of values to run the modulo operation on (`NUM_THREADS`).
+
+```cuda
+for (int primeIndex = 0; primeIndex < numPrimes; primeIndex++)
+    knModulo<<<1, NUM_THREADS, 0, streams[primeIndex]>>>(h_primes[primeIndex], d_modulo_remainders[primeIndex], NUM_THREADS);
+```
+
