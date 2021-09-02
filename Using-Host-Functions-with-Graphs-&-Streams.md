@@ -9,7 +9,10 @@ To illustrate these three methods of scheduling CPU tasks, we are going to imple
 1. Run a kernel for each prime number between 2 and 10 (2, 3, 5, and 7) that simply stores the modulus of each thread's rank (0-511) into an array.
 2. Run another set of kernels that calculates the element-wise product of these 4 arrays
 3. Run a host function that scans through the final array for non-zero elements and records them.  
+
 We then repeat steps 1-3 using the list of prime numbers obtained in order to validate that they are actually prime. 121, for example, would be flagged as prime on the first pass since 11 is excluded from the list of factors checked on that pass, but would be caught the second time because 11 will have been added to the list of prime numbers by step 3.  
+
+The reason this method works to find prime numbers is because prime numbers have the special property that they are not evenly divisible by anything other than themselves and 1. Every other number will be divisible by one or more prime numbers, meaning that their corresponding element in the array resulting from step 2 will hold a value of 0. From there, it becomes a simple matter of determining which numbers in the array are non-zero and gathering them together.
   
 From these definitions, we can formulate our three essential functions
 ```cuda
@@ -27,7 +30,13 @@ __global__ void knModulo(int divisor, int *remainders, int maxDividend)
     if (rank > maxDividend)
         return;
 
-    remainder[rank] = rank % divisor;
+    // If a rank is equal to the prime divisor, we don't want a value of 0 to be stored
+    // because that would indicate that the rank is not prime when it actually is
+    if (rank == divisor)
+        // Thus we make sure to store a nonzero value
+        remainder[rank] == 1
+    else
+        remainder[rank] = rank % divisor;
 }
 
 // Step 2
@@ -107,9 +116,12 @@ int numPrimes = 4;
 int h_primes[numPrimes] = {2, 3, 5, 7};
 
 // Allocate device memory for modulo operation remainders for each of our initial prime numbers
-int *d_modulo_remainders[4];
+int **d_modulo_remainders;
 for (int i = 0; i < 4; i++)
-    cudaMalloc(&d_modulo_remainders[i], sizeof(int)*NUM_THREADS);
+    cudaMalloc(&(d_modulo_remainders[i]), sizeof(int)*NUM_THREADS);
+
+// Allocate host remainder array to hold results of dot product in step 2
+int *h_modulo_remainders = (int *) malloc(sizeof(int)*NUM_THREADS);
 
 // Create & initialize one stream for each of the initial primes
 cudaStream_t streams[4];
@@ -118,7 +130,7 @@ for (int i = 0; i < 4; i++)
 
 ```
 
-Next we'll launch our modulo kernels, providing each one with the stream it will run on (`streams[primeIndex]`), the prime number it will use as its divisor (`h_primes[primeIndex]`), the remainders array it will fill (`d_modulo_remainders[primeIndex]`) and the maximum number of values to run the modulo operation on (`NUM_THREADS`).
+Next we'll launch our modulo kernels, providing each one with the stream it will run on `streams[primeIndex]`, the prime number it will use as its divisor `h_primes[primeIndex]`, the remainders array it will fill `d_modulo_remainders[primeIndex]` and the maximum number of values to run the modulo operation on `NUM_THREADS`.
 
 ```cuda
 for (int primeIndex = 0; primeIndex < numPrimes; primeIndex++)
