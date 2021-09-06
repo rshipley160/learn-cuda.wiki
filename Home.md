@@ -1,6 +1,6 @@
 # NVIDIA CUDA Knowledge Base
 ## Fundamental CUDA Concepts
-1. [Introduction to Parallel Computing and GPUs](https://github.com/rshipley160/learn-cuda/introduction-to-parallel-computing-and-gpus)
+1. [Introduction to Parallel Computing and GPUs](https://github.com/rshipley160/learn-cuda/wiki/Introduction-to-Parallel-Computing-and-GPUs)
 2. GPU Architecture
 3. Basic CUDA Syntax
 4. Memory Management on the GPU
