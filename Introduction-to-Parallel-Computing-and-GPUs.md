@@ -1,2 +1,6 @@
-Welcome to the course. All you need to get started is a CUDA-enabled device that you can run the example programs on, a basic understanding of C/C++ (some of the more complex elements like memory management and pointers will be reviewed as needed), and the desire to learn.
+# What is parallel computing?
+Put simply, **parallel computing** occurs when multiple actions are occurring at the same time. The devices performing the simultaneous actions can be individual execution units within CPUs or GPUs, the processors themselves, and even whole computers. The important part is that there is a division of work happening between the processing components that ultimately speeds up the rate at which the overall goal is achieved.  
 
+We can classify the type of parallelism a job is utilizing based on how it is divided among processing components:
+- **Data parallel** jobs essentially run the same process or algorithm on all of the processing components sharing the workload, but speed up completion of the task by dividing the input data for those tasks among all of the processing units so that multiple parts of the data are being processed at any given time
+- **Task parallel** jobs are those that have each processing component running a different task from one another, which may all operate on the same or different sets of input data.
