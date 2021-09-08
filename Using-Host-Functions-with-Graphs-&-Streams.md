@@ -7,12 +7,12 @@ There are sometimes occasions in which a CPU task needs to be performed during t
 ## Setup
 To illustrate these three methods of scheduling CPU tasks, we are going to implement multiple versions of a program which uses both host and device functions in order to come up with a list of all prime numbers less than a given value. This prime number algorithm has three basic steps:
 1. Run a kernel for each prime number between 2 and 10 (2, 3, 5, and 7) that simply stores the modulus of each thread's rank (0-511) into an array.
-2. Run another set of kernels that calculates the element-wise product of these 4 arrays
+2. Run another set of kernels that calculates the element-wise AND of these modulo-remainder arrays
 3. Run a host function that scans through the final array for non-zero elements and records them.  
 
 We then repeat steps 1-3 using the list of prime numbers obtained in order to validate that they are actually prime. 121, for example, would be flagged as prime on the first pass since 11 is excluded from the list of factors checked on that pass, but would be caught the second time because 11 will have been added to the list of prime numbers by step 3.  
 
-The reason this method works to find prime numbers is because prime numbers have the special property that they are not evenly divisible by anything other than themselves and 1. Every other number will be divisible by one or more prime numbers, meaning that their corresponding element in the array resulting from step 2 will hold a value of 0. From there, it becomes a simple matter of determining which numbers in the array are non-zero and gathering them together.
+The reason this method works to find prime numbers is because prime numbers have the special property that they are not evenly divisible by anything other than themselves and 1. Every other number will be divisible by one or more prime numbers, meaning that their corresponding element in the array resulting from step 2 will hold a value of 0. From there, we AND together the modulo-remainder arrays element by element, resulting in a 1 for any index that has no 0s in any of the remainder arrays, and 0 if the index was evenly divisible by any of the initial prime numbers. After that, it becomes a simple matter of determining which numbers in the array are non-zero and gathering them together.
   
 From these definitions, we can formulate our three essential functions
 ```cuda
@@ -47,8 +47,8 @@ __global__ void knModulo(int divisor, int *remainders, int maxDividend) {
 
 
 // Step 2
-// Calculates element-wise product of two arrays and stores results in dstArray
-__global__ void knDotProduct(int *dstArray, int *otherArray, int size) {
+// Calculates element-wise AND of two arrays and stores results in dstArray
+__global__ void knArrayAnd(int *dstArray, int *otherArray, int size) {
     // The unique rank of each thread
     int rank = blockIdx.x * blockDim.x + threadIdx.x;
 
@@ -56,7 +56,7 @@ __global__ void knDotProduct(int *dstArray, int *otherArray, int size) {
     if (rank > size)
         return;
 
-    dstArray[rank] = dstArray[rank] * otherArray[rank];
+    dstArray[rank] = dstArray[rank] && otherArray[rank];
 }
 
 
@@ -146,8 +146,8 @@ The other thing to notice about this reduction is that we call `cudaStreamSynchr
                 cudaStreamSynchronize(streams[destStreamIdx]);
                 cudaStreamSynchronize(streams[srcStreamIdx]);
                 
-                // Run the dot product kernel on the destination stream
-                knDotProduct<<<1, NUM_THREADS, 0, streams[destStreamIdx]>>>(d_modulo_remainders[destStreamIdx], d_modulo_remainders[srcStreamIdx], NUM_THREADS);
+                // Run the element-wise AND kernel on the destination stream
+                knArrayAnd<<<1, NUM_THREADS, 0, streams[destStreamIdx]>>>(d_modulo_remainders[destStreamIdx], d_modulo_remainders[srcStreamIdx], NUM_THREADS);
             }
         }
     }
@@ -184,7 +184,7 @@ And now we have our first list of primes! All that remains to wrap up our first 
 With our first pass complete, we can now run the second pass the exact same way. Notice that we don't synchronize the streams after the host function executes - this is because it operates in the default stream, which is also responsible for kernel launch, thus the next set of kernels will only be launched after our host function completes. Here you can see the entire second pass of our prime finder program to get a better idea of all that we've covered in this tutorial. To keep things simple, we allocate all new variables (indicated by the suffixes `_new` and `_final`) to hold all of our second pass values.
 
 ```cuda
-//// Second pass - run the prime finder algorithm again to verify initial list
+    //// Second pass - run the prime finder algorithm again to verify initial list
     // Allocate device memory for modulo operation remainders for each prime in the list
     int *d_modulo_remainders_new[numPrimes_new];
     for (int i = 0; i < numPrimes_new; i++)
@@ -202,7 +202,6 @@ With our first pass complete, we can now run the second pass the exact same way.
         knModulo<<<1, NUM_THREADS, 0, streams_new[primeIndex]>>>(primes_new[primeIndex], d_modulo_remainders_new[primeIndex], NUM_THREADS);
     }
 
-    printf("Dot product step:\n");
     for (int step=1; step < numPrimes_new; step <<=1) {
         for (int streamIdx=0; streamIdx < numPrimes_new; streamIdx += step * 2) {
             int destStreamIdx = streamIdx;
@@ -212,9 +211,8 @@ With our first pass complete, we can now run the second pass the exact same way.
                 cudaStreamSynchronize(streams_new[destStreamIdx]);
                 cudaStreamSynchronize(streams_new[srcStreamIdx]);
                 
-                // Run the dot product kernel on the destination stream
-                knDotProduct<<<1, NUM_THREADS, 0, streams_new[destStreamIdx]>>>(d_modulo_remainders_new[destStreamIdx], d_modulo_remainders_new[srcStreamIdx], NUM_THREADS);
-
+                // Run the element-wise AND kernel on the destination stream
+                knArrayAnd<<<1, NUM_THREADS, 0, streams_new[destStreamIdx]>>>(d_modulo_remainders_new[destStreamIdx], d_modulo_remainders_new[srcStreamIdx], NUM_THREADS);
             }
         }
     }
@@ -225,6 +223,7 @@ With our first pass complete, we can now run the second pass the exact same way.
 
     int *secondPass_remainders = (int *) malloc(sizeof(int)*NUM_THREADS);
     int numPrimes_final = getNonZeroElements(h_modulo_remainders_new, NUM_THREADS, secondPass_remainders);
+
     int primes_final[numPrimes_final];
     memcpy(primes_final, secondPass_remainders, numPrimes_final);
 
