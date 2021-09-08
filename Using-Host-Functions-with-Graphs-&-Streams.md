@@ -16,6 +16,8 @@ The reason this method works to find prime numbers is because prime numbers have
   
 From these definitions, we can formulate our three essential functions
 ```cuda
+#include <stdio.h>
+
 // Step 1
 /*
     Fills the remainders array with the results of n % divisor for n from 0 to maxDividend - 1
@@ -43,6 +45,7 @@ __global__ void knModulo(int divisor, int *remainders, int maxDividend) {
         remainders[rank] = rank % divisor;
 }
 
+
 // Step 2
 // Calculates element-wise product of two arrays and stores results in dstArray
 __global__ void knDotProduct(int *dstArray, int *otherArray, int size) {
@@ -56,6 +59,7 @@ __global__ void knDotProduct(int *dstArray, int *otherArray, int size) {
     dstArray[rank] = dstArray[rank] * otherArray[rank];
 }
 
+
 // Step 3
 /*
     Stores all of the indices of non-zero elements in srcArray in destArray
@@ -68,11 +72,11 @@ int getNonZeroElements(int *srcArray, int srcSize, int *destArray) {
     {
         if (srcArray[srcIndex] != 0)
         {
-            destArray[*destSize] = srcIndex;
+            destArray[destSize] = srcIndex;
             destSize = destSize + 1;
         }
     }
-    return destSize
+    return destSize;
 }
 ```
 With these three functions defined, we can now move on to implementing our prime-finder programs and learning about the different options for launching CPU functions during GPU kernel execution
@@ -96,34 +100,35 @@ You should take away two things from this pseudocode example:
 With that in mind, let's start writing our prime-finder program, step by step.  
 First we'll get the boring stuff out of the way: declaring our variables, allocating memory, and creating/initializing stream objects:
 ```cuda
-// The number of threads to launch our kernel with
-// Also the upper bound of our primes search
-const int NUM_THREADS = 512;
+    // The number of threads to launch our kernel with
+    // Also the upper bound of our primes search
+    const int NUM_THREADS = 512;
 
-// Our initial list of prime numbers < 10
-int numPrimes = 4;
-int h_primes[numPrimes] = {2, 3, 5, 7};
+    // Our initial list of prime numbers < 10
+    int numPrimes = 4;
+    int h_primes[numPrimes] = {2, 3, 5, 7};
 
-// Allocate device memory for modulo operation remainders for each of our initial prime numbers
-int **d_modulo_remainders;
-for (int i = 0; i < 4; i++)
-    cudaMalloc(&(d_modulo_remainders[i]), sizeof(int)*NUM_THREADS);
+    // Allocate device memory for modulo operation remainders for each of our initial prime numbers
+    int **d_modulo_remainders;
+    d_modulo_remainders = new int *[4];
+    for (int i = 0; i < 4; i++)
+        cudaMalloc(&(d_modulo_remainders[i]), sizeof(int)*NUM_THREADS);
 
-// Allocate host remainder array to hold results of dot product in step 2
-int *h_modulo_remainders = (int *) malloc(sizeof(int)*NUM_THREADS);
+    // Allocate host remainder array to hold results of dot product in step 2
+    int *h_modulo_remainders = (int *) malloc(sizeof(int)*NUM_THREADS);
 
-// Create & initialize one stream for each of the initial primes
-cudaStream_t streams[4];
-for (int i = 0; i < 4; i++)
-    cudaStreamCreate(&streams[i]);
+    // Create & initialize one stream for each of the initial primes
+    cudaStream_t streams[4];
+    for (int i = 0; i < 4; i++)
+        cudaStreamCreate(&streams[i]);
 
 ```
 
 Next we'll launch our modulo kernels, providing each one with the stream it will run on `streams[primeIndex]`, the prime number it will use as its divisor `h_primes[primeIndex]`, the remainders array it will fill `d_modulo_remainders[primeIndex]` and the maximum number of values to run the modulo operation on `NUM_THREADS`.
 
 ```cuda
-for (int primeIndex = 0; primeIndex < numPrimes; primeIndex++)
-    knModulo<<<1, NUM_THREADS, 0, streams[primeIndex]>>>(h_primes[primeIndex], d_modulo_remainders[primeIndex], NUM_THREADS);
+    for (int primeIndex = 0; primeIndex < numPrimes; primeIndex++)
+        knModulo<<<1, NUM_THREADS, 0, streams[primeIndex]>>>(h_primes[primeIndex], d_modulo_remainders[primeIndex], NUM_THREADS);
 ```
 
 The next step is to launch the dot product module that will perform the element-wise multiplications of our modulo results. You might recognize this nested for-loop structure as the same template you would use for a sum-reduce operation, and that is because we are essentially doing the same thing, but in a slightly different context. Rather than sum all of the elements within a single array, here we are reducing by performing multiplication across multiple arrays using multiple kernels, which are run in separate streams so they can run in parallel. The overall structure of this reduction is very similar to the example covered in the [Practical Applications of Parallelism tutorial](WIP), so we won't get into the details of how this reduction pattern works in this article.  
@@ -131,32 +136,32 @@ The next step is to launch the dot product module that will perform the element-
 The other thing to notice about this reduction is that we call `cudaStreamSynchronize` on both the source and destination streams before each call to the dot product kernel. This is because streams run asynchronously, both to the host stream and to one another, thus we must make sure that the processing from the previous iteration of the reduction is complete before continuing to avoid calculating the dot products out of order.
 
 ```cuda
-for (int step=1; step < numPrimes; step <<=1) {
-    for (int streamIdx=0; streamIdx < numPrimes; streamIdx += step * 2) {
-        int destStreamIdx = streamIdx;
-        int srcStreamIdx  = streamIdx + step;
-        if (srcStreamIdx < numPrimes) {
-            // Make sure both streams have completed
-            cudaStreamSynchronize(streams[destStreamIdx]);
-            cudaStreamSynchronize(streams[srcStreamIdx]);
-            
-            // Run the dot product kernel on the destination stream
-            knDotProduct<<<1, NUM_THREADS, 0, streams[destStreamIdx]>>>(d_modulo_remainders[destStreamIdx], d_modulo_remainders[srcStreamIdx]);
+    for (int step=1; step < numPrimes; step <<=1) {
+        for (int streamIdx=0; streamIdx < numPrimes; streamIdx += step * 2) {
+            int destStreamIdx = streamIdx;
+            int srcStreamIdx  = streamIdx + step;
+            if (srcStreamIdx < numPrimes) {
+                // Make sure both streams have completed
+                cudaStreamSynchronize(streams[destStreamIdx]);
+                cudaStreamSynchronize(streams[srcStreamIdx]);
+                
+                // Run the dot product kernel on the destination stream
+                knDotProduct<<<1, NUM_THREADS, 0, streams[destStreamIdx]>>>(d_modulo_remainders[destStreamIdx], d_modulo_remainders[srcStreamIdx], NUM_THREADS);
+            }
         }
     }
-}
 ```
 Now we are ready to run our host function to search for all of the non-zero elements remaining after we have reduced all of our prime number searches down to one array. To run it, we call `cudaSynchronizeStream(streams[0])` to ensure that the dot product calculation has finished. We know to synchronize stream 0 because it is the stream that the final dot product result will be stored in, which must be up to date before we run the prime search function.  
 
 After waiting for the stream to complete, we copy the results array back to the host, allocate a new integer pointer that will be used to store our list of prime numbers, as well as an integer to store the size of that list, and then call the `getNonZeroElements` function just as you would in a non-GPU program.
 
 ```cuda
-cudaStreamSynchronize(streams[0]);
+    cudaStreamSynchronize(streams[0]);
 
-cudaMemcpy(d_modulo_remainders[0], h_modulo_remainders, sizeof(int)*NUM_THREADS, cudaMemcpyDeviceToHost);
+    cudaMemcpy(h_modulo_remainders, d_modulo_remainders[0], sizeof(int)*NUM_THREADS, cudaMemcpyDeviceToHost);
 
-int *firstPassResults = (int *) malloc(sizeof(int)*NUM_THREADS);
-int numPrimes_new = getNonZeroElements(h_modulo_remainders, NUM_THREADS, firstPassResults);
+    int *firstPassResults = (int *) malloc(sizeof(int)*NUM_THREADS);
+    int numPrimes_new = getNonZeroElements(h_modulo_remainders, NUM_THREADS, firstPassResults);
 ```
 
 And now we have our first list of primes! All that remains to wrap up our first pass is to copy our new list of primes to a new array (one that is `numPrimes_new` elements long rather than `NUM_THREADS` elements long) and dispose of all of the remaining first pass data structures that we won't be needing anymore.
