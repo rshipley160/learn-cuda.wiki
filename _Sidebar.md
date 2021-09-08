@@ -1,1 +1,0 @@
-[Stream Synchronization Example Program](https://github.com/rshipley160/learn-cuda/blob/main/Using%20Host%20Functions%20with%20Graphs%20&%20Streams/Stream-wide%20Synchronization.cu)
