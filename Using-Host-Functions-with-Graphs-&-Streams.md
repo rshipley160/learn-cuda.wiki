@@ -239,6 +239,6 @@ Congrats! You now know how to use host functions in conjunction with CUDA Stream
 
 So now we know that we can interweave GPU and CPU execution fairly easily using `cudaStreamSynchronize`, but this method is relatively basic and requires all of the streams relevant to the CPU to stop entirely before it can execute. It would certainly be more advantageous if the host function were actually running _in_ a GPU execution stream (right) rather than just running in the CPU execution stream _between_ GPU kernels (left).
 
-![](C:\Users\rship\Downloads\streamSynchronizeVisual)
+![CUDA Stream Synchronization](https://picc.io/kvmPWWE.png)
 
 ## Host Nodes for CUDA Graphs
