@@ -233,6 +233,6 @@ With our first pass complete, we can now run the second pass the exact same way.
 }
 ```
 
-Congrats! You now know how to use host functions in conjunction with CUDA Streams. But what if we want to initiate the host function from the stream itself?
+Congrats! You now know how to use host functions in conjunction with CUDA Streams. If you want to explore this code yourself, you can either copy and paste the code blocks in this tutorial into your IDE or [download the example program here](https://github.com/rshipley160/learn-cuda/blob/main/Using%20Host%20Functions%20with%20Graphs%20&%20Streams/Stream-wide%20Synchronization.cu). But what if we want to initiate the host function from the stream itself?
 
 ## Launching host functions within streams using cudaStreamAddCallback
