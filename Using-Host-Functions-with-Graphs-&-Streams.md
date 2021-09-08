@@ -100,6 +100,7 @@ You should take away two things from this pseudocode example:
 With that in mind, let's start writing our prime-finder program, step by step.  
 First we'll get the boring stuff out of the way: declaring our variables, allocating memory, and creating/initializing stream objects:
 ```cuda
+int main(int argc, char *argv[]) {
     // The number of threads to launch our kernel with
     // Also the upper bound of our primes search
     const int NUM_THREADS = 512;
@@ -230,6 +231,7 @@ With our first pass complete, we can now run the second pass the exact same way.
     printf("\nThere are %d primes < %d:\n", numPrimes_final, NUM_THREADS);
     for (int i=0; i<numPrimes_final; i++)
         printf("%d ",secondPass_remainders[i]);
+}
 ```
 
 Congrats! You now know how to use host functions in conjunction with CUDA Streams. But what if we want to initiate the host function from the stream itself?
