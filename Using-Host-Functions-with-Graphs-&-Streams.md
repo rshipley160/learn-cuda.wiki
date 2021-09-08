@@ -1,7 +1,7 @@
 ## Overview
 There are sometimes occasions in which a CPU task needs to be performed during the course of executing a set of streams or a graph, which may initially seem problematic because stream and graph execution are intrinsically asynchronous from the CPU's point of view, but by the end of this article we will have implemented the following methods for launching CPU functions in-between GPU kernels:
-1. Stream-wide Synchronization
-2. Stream Callbacks
+1. Stream Synchronization
+2. Using Host Functions within CUDA Streams
 3. Host Nodes for CUDA Graphs
 
 ## Setup
@@ -235,10 +235,15 @@ With our first pass complete, we can now run the second pass the exact same way.
 
 Congrats! You now know how to use host functions in conjunction with CUDA Streams. If you want to explore this code yourself, you can [download the example program here](https://github.com/rshipley160/learn-cuda/blob/main/Using%20Host%20Functions%20with%20Graphs%20&%20Streams/Stream-wide%20Synchronization.cu).
 
-## Stream Callbacks
+## Using Host Functions Within CUDA Streams
 
-So now we know that we can interweave GPU and CPU execution fairly easily using `cudaStreamSynchronize`, but this method is relatively basic and requires all of the streams relevant to the CPU to stop entirely before it can execute. It would certainly be more advantageous if the host function were actually running _in_ a GPU execution stream (right) rather than just running in the CPU execution stream _between_ GPU kernels (left).
-
-![CUDA Stream Synchronization](https://picc.io/kvmPWWE.png)
-
-## Host Nodes for CUDA Graphs
+Stream synchronization can work well for tasks that are largely data parallel and require data to be consistent between the CPU and GPU, such as our example task of finding all of the prime numbers within a set range. For other tasks though, the explicit synchronization of one or more streams prior to host-side execution may become a costly overhead that can be overcome by enqueueing a host function to run on a CUDA device stream rather than the default execution stream.  
+To accomplish this, CUDA has provided as single [cudaLaunchHostFunc](https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__EXECUTION.html#group__CUDART__EXECUTION_1g05841eaa5f90f27124241baafb3e856f) function that enqueues a host function onto a stream along with the necessary parameters, which are wrapped up in the void pointer `userData`.
+```cuda
+__host__​ cudaError_t cudaLaunchHostFunc (cudaStream_t stream, cudaHostFn_t fn, void *userData)
+```
+To start understanding how this process works, let's begin by making the necessary modifications to our `gatherNonZeroElements` function defined at the top of the page. The documentation for the [cudaHostFn_t](https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html#group__CUDART__TYPES_1g30104c99d85403b72b7c7ad72a4782fc) type shows something like this:
+```cuda
+void(CUDART_CB* cudaHostFn_t )( void*  userData )
+```
+In essence, this means that the `cudaHostFn_t` object represents a function with a `void` return type and a single parameter of type `void *`. This also tells us that we have to add the `CUDART_CB` pragma to our function to instruct the compiler that this function is a CUDA **R**un**T**ime **C**all**B**ack object.
