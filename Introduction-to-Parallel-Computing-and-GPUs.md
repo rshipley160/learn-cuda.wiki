@@ -50,3 +50,5 @@ Later on, languages like CUDA and OpenCL were developed and the design of GPUs w
 ## How GPUs Work
 
 In essence, GPUs consist of dozens, sometimes hundreds of individual execution units that can complete instructions in parallel with one another. Each unit is responsible for a single execution _thread_, which represents a single sequential process that can be run in parallel. To carry out a parallel tasks, threads are grouped together into thread _blocks_ which all connect to the same shared memory pool and run the same process, called a _kernel_. Kernels are launched by the CPU, which then initializes a given set of threads to run as a block until the task is completed, at which point they are released from the block and are available for other tasks. Multiple kernels can also run parallel to one another on the same GPU provided there are enough threads available, allowing both data and task parallelism at the same time.
+
+[Next: GPU Architecture](https://github.com/rshipley160/learn-cuda/wiki/GPU-Architecture)
