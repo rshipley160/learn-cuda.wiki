@@ -81,7 +81,7 @@ int getNonZeroElements(int *srcArray, int srcSize, int *destArray) {
 ```
 With these three functions defined, we can now move on to implementing our prime-finder programs and learning about the different options for launching CPU functions during GPU kernel execution
 
-## Stream-wide Synchronization
+## Stream Synchronization
 The simplest way to synchronize stream and host execution is to explicitly synchronize the stream(s) that the host function should allow to complete before it runs. In abstract, it looks something like this:
 ```cuda
 kernelFunc<<<numBlocks, numThreads, 0, stream>>>();
