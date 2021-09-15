@@ -2,7 +2,7 @@
 Welcome to the knowledge base. All you need to get started is a CUDA-enabled device that you can run the example programs on, a basic understanding of C/C++ (some of the more complex elements like memory management and pointers will be reviewed as needed), and the desire to learn.  
 
 ## Fundamental CUDA Concepts
-1. [What is Parallel Computing](https://github.com/rshipley160/learn-cuda/wiki/What-is-parallel-computing%3F)
+1. [What is Parallel Computing](https://github.com/rshipley160/learn-cuda/wiki/What-is-Parallel-Computing%3F)
 2. [What is a GPU?](https://github.com/rshipley160/learn-cuda/wiki/What-is-a-GPU%3F)
 3. Basic CUDA Syntax
 4. Memory Management on the GPU
