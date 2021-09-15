@@ -1,33 +1,7 @@
 # What is parallel computing?
 Put simply, **parallel computing** occurs when multiple computer actions are occurring at the same time. The devices performing the simultaneous actions can be individual execution units within CPUs or GPUs, the processors themselves, and even whole computers. The important part is that there is a division of work happening between the processing components that ultimately speeds up the rate at which the overall goal is achieved.  
 
-For example, if we want to compute the dot product (or element-wise product) of two 16-element arrays, the **sequential** or single processor code might look something like:
-```c
-//Process all elements on a single processing unit
-for (int i = 0; i < 16; i++) 
-    outputArray[i] = firstArray[i] * secondArray[i];
-```
-This code fragment takes 16 time units because there are 16 elements, which are all being processed consecutively by the same processor.  
-On the other hand, the pseudocode for a four processor parallel version of this task might look like:
-```c
-//Processor one task
-for (int i = 0; i < 4; i++) 
-    outputArray[i] = firstArray[i] * secondArray[i];
-
-//Processor two task
-for (int j = 4; j < 8; j++) 
-    outputArray[j] = firstArray[j] * secondArray[j];
-
-//Processor three task
-for (int k = 8; k < 12; k++) 
-    outputArray[k] = firstArray[k] * secondArray[k];
-
-//Processor four task
-for (int l = 12; l < 16; l++) 
-    outputArray[l] = firstArray[l] * secondArray[l];
-```
-Each processor's individual task only takes 4 time units, thus the parallel program as a whole only takes 4 time units because all of the processors are working at the same time, allowing us to reduce the time this task takes by a factor of 4. This vast increase in performance is the reason that almost all modern computing has come to rely on parallelism in some form.
-
+![https://picc.io/RR0uNHr.png](A serial pipeline which contains 3 items, vs a 3-way parallel pipeline that has 1 item in each pipe)
 ## Types of Parallelism
 
 We can classify the type of parallelism a job is utilizing based on how it is divided among processing components:
