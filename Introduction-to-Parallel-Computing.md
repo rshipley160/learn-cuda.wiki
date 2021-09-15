@@ -22,5 +22,5 @@ This is commonly the case in **multicore** (multi-CPU) computers and GPUs due to
 This is primarily used in **multicomputer parallelism**, in which multiple whole computers in a network are linked together to collaborate on a job, because the computers used do not have any shared memory.
 
 In the next tutorial, you will learn about GPUs and how they are built for parallelism at the hardware level.
-
+  
 [Next: What is a GPU?](https://github.com/rshipley160/learn-cuda/wiki/What-is-a-GPU%3F)
