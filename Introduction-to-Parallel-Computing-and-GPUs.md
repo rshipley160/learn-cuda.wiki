@@ -21,13 +21,6 @@ This is commonly the case in **multicore** (multi-CPU) computers and GPUs due to
 - *Distributed address space* parallelism means that the processing units working on the job are entirely data-independent of one another. If two processors need to communicate or share data, they do so by explicitly passing data to one another, a process known as *message passing*.  
 This is primarily used in **multicomputer parallelism**, in which multiple whole computers in a network are linked together to collaborate on a job, because the computers used do not have any shared memory.
 
-# Introduction to the GPU
-
-Compared to the CPUs, which have been powering computers in their earliest forms, GPUs or **G**raphics **P**rocessing **U**nits are a modern innovation, having only been around since the late 1990s. In their initial stages of development, GPUs were intended to be secondary devices that the CPU could offload the increasingly complex task of rendering (representing 3D meshes in one or more 2D images) onto. Because of this, GPUs had to be designed to perform many calculations simultaneously in order to keep up with the display rate of the monitor, making them highly parallel for that very specialized task, but very difficult to take advantage of for purposes outside of rendering textures and meshes.  
-Later on, languages like CUDA and OpenCL were developed and the GPU architectures were slightly modified in order to allow GPUs to perform a more diverse set of tasks that are still highly parallel. These General Purpose GPUs (GPGPUs) are now the market standard when it comes to GPUs.  
-
-## How GPUs Work
-
-In essence, GPUs consist of dozens, sometimes hundreds, of individual execution units that can complete instructions in parallel with one another. Each unit is responsible for a single execution _thread_, which represents a single sequential process that can be run in parallel. To carry out a parallel task, threads are grouped together into thread _blocks_ which all connect to the same shared memory pool and run the same process, called a _kernel_. Kernels are launched by the CPU, which then initializes a given set of threads to run as a block until the task is completed, at which point they are released from the block and are available for other tasks. Multiple kernels can also run parallel to one another on the same GPU provided there are enough threads available, allowing both data and task parallelism at the same time.
+In the next tutorial, you will learn about GPUs and how they are built for parallelism at the hardware level.
 
 [Next: GPU Architecture](https://github.com/rshipley160/learn-cuda/wiki/GPU-Architecture)
