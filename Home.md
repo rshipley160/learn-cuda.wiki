@@ -4,7 +4,7 @@ Welcome to the knowledge base. All you need to get started is a CUDA-enabled dev
 ## Fundamental CUDA Concepts
 1. [What is Parallel Computing?](https://github.com/rshipley160/learn-cuda/wiki/What-is-Parallel-Computing%3F)
 2. [What is a GPU?](https://github.com/rshipley160/learn-cuda/wiki/What-is-a-GPU%3F)
-3. Basic CUDA Syntax
+3. [Basic CUDA Syntax](https://github.com/rshipley160/learn-cuda/wiki/Basic-CUDA-Syntax)
 4. Memory Management on the GPU
 5. Performance Experiment: On-GPU vs Off-GPU Bandwidth
 6. Thread and block scheduling
