@@ -56,6 +56,6 @@ The first thing to note is the call to `cudaMalloc`. Just as in normal C, we hav
 After allocating the array, we **launch** the `fillWithOnes` kernel using **triple bracket notation**. This notation allows us to specify the number of threads run in each block (`arraySize` in our example) and the number of blocks to run in the kernel grid, of which we only run 1. Following the triple brackets, we pass the kernel parameters just as you would for any other function.
 
 You can [download and run](https://github.com/rshipley160/learn-cuda/blob/main/Basic%20CUDA%20Syntax/basic_cuda_syntax.cu) this code for yourself if you'd like to try it out.
-You may notice that the program has no output, and that is because we can't print the contents of our array due to it being stored on the GPU, which is covered in the next tutorial. If you want reassurance that the kernel is working, and a sneak peek at memory management, you can also check out the version that prints the contents of the array before and after the kernel: [print version](https://github.com/rshipley160/learn-cuda/blob/main/Basic%20CUDA%20Syntax/basic_cuda_syntax_print.cu)
+You may notice that the program has no output, and that is because we can't print the contents of our array due to it being stored on the GPU, which is covered in the next tutorial. If you want reassurance that the kernel is working, and a head start on memory management, you can also check out the version that prints the contents of the array before and after the kernel: [get the print version.](https://github.com/rshipley160/learn-cuda/blob/main/Basic%20CUDA%20Syntax/basic_cuda_syntax_print.cu)
 
- 
+[Next: Memory Management on the GPU](https://github.com/rshipley160/learn-cuda/wiki/Memory-Management-on-the-GPU)
