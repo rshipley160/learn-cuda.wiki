@@ -4,7 +4,7 @@
 
 Before we can start launching our first GPU program, there are a few terms in the CUDA programming model that we'll need to be familiar with:
 
-**Kernel** - A kernel is a block of code that is intended to run on the GPU. Kernel definitions are similar to serial function definitions in nature, as are kernel launches are to function calls.
+**Kernel** - A kernel is a block of code that is intended to run on the GPU. Kernel definitions are similar to serial function definitions in nature, as are kernel launches and function calls.
 
 **Threads** - Threads represent the work assigned to a single execution core on the GPU. Each thread has a unique ID that is helpful in distinguishing the task that each thread is intended to perform within the larger GPU program.
   
