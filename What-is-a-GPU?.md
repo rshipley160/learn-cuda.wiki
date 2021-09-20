@@ -1,3 +1,5 @@
+[Previous: What is Parallel Computing?](https://github.com/rshipley160/learn-cuda/wiki/What-is-Parallel-Computing%3F)
+
 The GPU, or **G**raphics **P**rocessing **U**nit, was initially intended to be a secondary device that the CPU could offload the increasingly complex task of rendering (representing 3D meshes in one or more 2D images) onto. Because of this, GPUs had to be designed to perform many calculations very quickly in order to keep up with the stream of images needing to be displayed. This was accomplished by making the GPU highly parallel, allowing for multiple parts of an image to be rendered at once and thus reducing the total amount of time it took to render an image compared to the CPU.  
 
 To get an idea of the vast difference in computing that GPUs brought, check out this [awesome visual demonstration by _Mythbusters_ duo Adam Savage and Jamie Hyneman.](https://www.youtube.com/watch?v=-P28LKWTzrI)
