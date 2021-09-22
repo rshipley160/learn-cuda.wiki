@@ -4,7 +4,7 @@ Put simply, **parallel computing** occurs when multiple computer actions are occ
     <img src="https://picc.io/RR0uNHr.png" alt="A serial pipeline which contains 3 items, vs a 3-way parallel pipeline that has 1 item in each pipe"/>  
 <\p>  
   
-In this image, you can clearly see parallelism at work. On the left is the **serial** workflow, in which items 1, 2, and 3 are processed **sequentially**, one after the other. On the right is the parallel workflow in which all 3 items are being completed at the same time, thus saving 2 items' worth of processing time compared to the serial workflow.
+In this image, you can clearly see parallelism at work. On the left is the **serial** workflow, in which items 1, 2, and 3 are processed **sequentially** (or **serially**, one after the other. On the right is the parallel workflow in which all 3 items are being completed at the same time, thus saving 2 items' worth of processing time compared to the serial workflow.
 
 ## Types of Parallelism
 
