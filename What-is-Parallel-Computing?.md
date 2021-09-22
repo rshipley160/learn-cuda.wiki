@@ -9,8 +9,8 @@ In this image, you can clearly see parallelism at work. On the left is the **ser
 ## Types of Parallelism
 
 We can classify the type of parallelism a job is utilizing based on how it is divided among processing components:
-- *Task parallel* jobs are those that have each processing component running a different task from one another, which may all operate on the same or different sets of input data.
-- *Data parallel* jobs essentially run the same process or algorithm on different segments of the input data set at the same time in order to complete the process faster. This type of parallelism describes the pseudocode example above and is the primary type of parallelism considered throughout this series.
+- *Task parallel* jobs are those that have each processing component running a different task from one another, which may all operate on the same or different sets of input data. An example of this would be a process that calculates the average and median of a data set at the same time: one processing element can iterate through the array and sum all of its items, while the other can sort the array in order to determine the median.
+- *Data parallel* jobs essentially run the same process or algorithm on different segments of the input data set at the same time in order to complete the process faster. A common example of this is a **parallel sum reduction** in which multiple processing elements sum segments of a data set before being combined in the end, reducing the time it takes to sum the whole data set.
   
 Many parallel computing jobs are a combination of both task and data parallelism, meaning that multiple tasks are being performed on multiple parts of a data set at once.
 
