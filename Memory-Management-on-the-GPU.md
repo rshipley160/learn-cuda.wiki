@@ -9,9 +9,9 @@ Just as the GPU has three separate types of physical memory, (registers, cache, 
 (Ex: `__shared__ float shared_value;`)  
   
 - *Global* variables are stored in device-wide shared memory and are the slowest to access by far, requiring hundreds of compute cycles' worth of time to complete.  
-(Ex: `__device__ float global_value;`)
-
-- *Constant* variables are a form of global variable that are read-only. Because they are immutable, the values of constant variables are cached by each SM prior to kernel execution, making them much faster to access than true global variables.  
+(Ex: `__device__ float global_value;`)  
+ 
+   - *Constant* variables are a form of global variable that are read-only. Because they are immutable, the values of constant variables are cached by each SM prior to kernel execution, making them much faster to access than true global variables.  
 (Ex: `__constant__ float constant_value;`)
 
 \* Caution should be taken when using local memory to store arrays or other large data types, as these values are usually to large to be stored in register memory and usually end up being stored in cache memory instead, which can affect access times.
