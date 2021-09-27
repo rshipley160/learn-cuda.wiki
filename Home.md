@@ -5,7 +5,9 @@ Welcome to the knowledge base. All you need to get started is a CUDA-enabled dev
 1. [What is Parallel Computing?](https://github.com/rshipley160/learn-cuda/wiki/What-is-Parallel-Computing%3F)
 2. [What is a GPU?](https://github.com/rshipley160/learn-cuda/wiki/What-is-a-GPU%3F)
 3. [Basic CUDA Syntax](https://github.com/rshipley160/learn-cuda/wiki/Basic-CUDA-Syntax)
-4. [Memory Management on the GPU](https://github.com/rshipley160/learn-cuda/wiki/Memory-Management-on-the-GPU)
+4. Memory Management on the GPU  
+    a. [CUDA Memory Types](https://github.com/rshipley160/learn-cuda/wiki/CUDA-Memory-Types)
+    b. CUDA Memory Operations
 5. Performance Experiment: On-GPU vs Off-GPU Bandwidth
 6. Thread and Block scheduling
 7. Common Parallel Applications
