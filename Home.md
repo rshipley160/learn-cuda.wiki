@@ -7,7 +7,7 @@ Welcome to the knowledge base. All you need to get started is a CUDA-enabled dev
 3. [Basic CUDA Syntax](https://github.com/rshipley160/learn-cuda/wiki/Basic-CUDA-Syntax)
 4. Memory Management on the GPU  
     a. [CUDA Memory Types](https://github.com/rshipley160/learn-cuda/wiki/CUDA-Memory-Types)  
-    b. CUDA Memory Operations
+    b. [CUDA Memory Operations](https://github.com/rshipley160/learn-cuda/wiki/CUDA-Memory-Operations)  
 5. Performance Experiment: On-GPU vs Off-GPU Bandwidth
 6. Thread and Block scheduling
 7. Common Parallel Applications
