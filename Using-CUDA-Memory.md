@@ -91,6 +91,7 @@ Next we use a simple loop to initialize the elements of the host array and print
 ```
  
 Finally, we run the kernel on the newly received data, copy the results back to the host, and print our updated array values.
+After that, we free our host and device memory, something that should become a habit for any CUDA programmer as you don't want to create memory leaks.
 
 ```cuda
     addOne<<<1,numElements>>>(d_array, numElements);
@@ -101,6 +102,9 @@ Finally, we run the kernel on the newly received data, copy the results back to 
     for (int i = 0; i < numElements; i++)
         printf("%d ",h_array[i]);
     printf("\n");
+
+    free(h_array);
+    cudaFree(d_array);
 ```
 You can download the complete version of this program [here](https://github.com/rshipley160/learn-cuda/blob/main/Memory%20Management%20on%20the%20GPU/basic_memcpy.cu).
 If you run this program, you should receive the following output:
