@@ -1,4 +1,4 @@
-[Previous: Using CUDA Memory](Using CUDA Memory)
+[Previous: Using CUDA Memory](wiki/Using-CUDA-Memory)
 
 In this experiment, we are going to use the skills we learned in the previous two articles to determine the effective bandwidth of some of the different kinds of memory transfers that CUDA can perform, including copying memory inside a kernel, using `cudaMemcpy` for paged CPU memory, pinned CPU memory, and GPU-GPU memory transfers, and copying data from a CPU location to a unified memory location.
 
