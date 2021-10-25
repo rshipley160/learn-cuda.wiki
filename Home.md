@@ -9,7 +9,7 @@ Welcome to the knowledge base. All you need to get started is a CUDA-enabled dev
     a. [CUDA Memory Types](CUDA-Memory-Types)  
     b. [Using CUDA Memory](Using-CUDA-Memory)  
 5. [Performance Experiment: On-GPU vs Off-GPU Bandwidth](wiki/Performance-Experiment:-On-GPU-vs-Off-GPU-Bandwidth)
-6. Thread and Block scheduling
+6. [Thread and Block Scheduling](wiki/Thread-and-Block-Scheduling)
 7. Common Parallel Applications
 ## Asynchronous Computing Using CUDA
 1. Introduction to Asynchronous Computing
