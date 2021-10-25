@@ -51,7 +51,7 @@ int main(int argc, char *argv[])
 ```
 In the driver code there's not really anything terribly interesting: we set the amount of memory we want to transfer and use that value to determine how large the integer arrays used for the tests should be, then create some column headers so that our CSV output is more readable, before finally running the testing function and printing the time elapsed for each of its runs.
 
-One item of note is the numAccesses column in our CSV file. It is needed so that we can accurately calculate bandwidth based on the time the transfer takes, because the transfer actually constitutes two memory accesses - a read from the GPU and a write to the CPU - and we have to account for that.
+One item of note is the numAccesses column in our CSV file. It is needed so that we can accurately calculate bandwidth for different types of memory transfers. Memory transfers performed inside a kernel consist of two memory accesses since the stored value being transferred is read in one operation and written in the next operation, while all of the other memory operations we are timing should be considered as single memory accesses, because the memory is directly transferred from the source to the destination all in one step.
 
 Now have a look at the timing code itself:
 ```cuda
@@ -149,6 +149,6 @@ Coming in last in regards to bandwidth is unified memory. Looking at its perform
 
 ## Further Exploration
 
-You may have noticed that this article only explores the bandwidth of global GPU variables. This is because of the behavior of the CUDA compiler as it relates to kernel optimizations. Variables with a smaller scope, such as local and shared variables, are very difficult to time because the compiler is too efficient for its own good in this case - if we were to simply copy array values from one variable to another as we have done in all of these tests, the copies are simply removed from the optimized kernel because the compiler realizes that the copy doesn't affect anything.
+You may have noticed that this article only explores the bandwidth of global GPU variables. This is because of the behavior of the CUDA compiler as it relates to kernel optimizations. Variables with a smaller scope, such as local and shared variables, are very difficult to time because the compiler is too efficient for its own good in this case - if we were to simply copy array values from one local variable to another as we have done in all of these tests, the copies are simply removed from the optimized kernel because the compiler realizes that the copy doesn't affect anything.
 
 Another direction that you may wish to explore is to vary the balance of reads and writes in order to determine how different I/O profiles affect the bandwidth of each type of transfer.
