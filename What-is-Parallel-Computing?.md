@@ -1,7 +1,7 @@
 Put simply, **parallel computing** occurs when multiple computer actions are occurring at the same time. The devices performing the simultaneous actions can be individual execution units within CPUs or GPUs, the processors themselves, and even whole computers. The important part is that there is a division of work happening between the processing components that ultimately speeds up the rate at which the overall goal is achieved.  
 
 <p align="center">
-    <img src="https://picc.io/RR0uNHr.png" alt="A serial pipeline which contains 3 items, vs a 3-way parallel pipeline that has 1 item in each pipe"/>  
+    <img src="https://github.com/rshipley160/learn-cuda-images/blob/e63beb79dae5125d3d38b5fbe8bf9708eceb3d01/What%20is%20Parallel%20Computing/serialVsParallel.png" alt="A serial pipeline which contains 3 items, vs a 3-way parallel pipeline that has 1 item in each pipe" height="250px"/>  
 <\p>  
   
 In this image, you can clearly see parallelism at work. On the left is the **serial** workflow, in which items 1, 2, and 3 are processed **sequentially** (or **serially**), one after the other. On the right is the parallel workflow in which all 3 items are being completed at the same time, thus saving 2 items' worth of processing time compared to the serial workflow.
