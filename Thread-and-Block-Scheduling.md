@@ -1,4 +1,4 @@
-[Previous: Performance Experiment On GPU vs Off GPU Bandwidth](wiki/Performance-Experiment:-On-GPU-vs-Off-GPU-Bandwidth)
+[Previous: Performance Experiment: On GPU vs Off GPU Bandwidth](https://github.com/rshipley160/learn-cuda/wiki/Performance-Experiment:-On-GPU-vs-Off-GPU-Bandwidth)
 
 ## Warps
 
