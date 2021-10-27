@@ -141,7 +141,7 @@ We can calculate bandwidth according to the formula `bandwidth = memoryAmt * num
 After this conversion, we get the following visualization for all of our bandwidths:
 
 <p align="center">
-<img src="https://github.com/rshipley160/learn-cuda/blob/16d383bacbd44790c37d2ad964ade09114194bf8/Performance%20Experiment%20-%20On-GPU%20vs%20Off-GPU%20Bandwidth/GPU%20Bandwidth%20Boxplots.png"/>
+<img src="https://github.com/rshipley160/learn-cuda/blob/main/Performance%20Experiment%20-%20On-GPU%20vs%20Off-GPU%20Bandwidth/GPU%20Bandwidth%20Boxplots.png"/>
 </p>
 
 The red line in each box plot represents the median value for each transfer type, which is the best approximation for our purposes. The mean can also be used to approximate this value, but it is sensitive to strong outliers which are usually prevalent in this kind of data, so in this case the median is a more representative descriptor of each of these sets of values.
@@ -150,7 +150,7 @@ The notebook also produces a bar chart containing four of the five median bandwi
 
 
 <p align="center">
-<img src="https://github.com/rshipley160/learn-cuda/blob/16d383bacbd44790c37d2ad964ade09114194bf8/Performance%20Experiment%20-%20On-GPU%20vs%20Off-GPU%20Bandwidth/Median%20GPU%20Bandwidths.png" height="350px"/>
+<img src="https://github.com/rshipley160/learn-cuda/blob/main/Performance%20Experiment%20-%20On-GPU%20vs%20Off-GPU%20Bandwidth/Median%20GPU%20Bandwidths.png" height="350px"/>
 </p>
 
 ## Insights
