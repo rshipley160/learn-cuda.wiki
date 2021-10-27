@@ -1,4 +1,4 @@
-[Previous: Using CUDA Memory](wiki/Using-CUDA-Memory)
+[Previous: Using CUDA Memory](https://github.com/rshipley160/learn-cuda/wiki/Using-CUDA-Memory)
 
 In this experiment, we are going to use the skills we learned in the previous two articles to determine the effective bandwidth of some of the different kinds of memory transfers that CUDA can perform, including:
 - Copying memory between locations inside the GPU using a kernel
@@ -171,3 +171,5 @@ Coming in last in regards to bandwidth is unified memory. Looking at its perform
 You may have noticed that this article only explores the bandwidth of global GPU variables. This is because of the behavior of the CUDA compiler as it relates to kernel optimizations. Variables with a smaller scope, such as local and shared variables, are very difficult to time because the compiler is too efficient for its own good in this case - if we were to simply copy array values from one local variable to another as we have done in all of these tests, the copies are simply removed from the optimized kernel because the compiler realizes that the copy doesn't affect anything.
 
 Another direction that you may wish to explore is to vary the balance of reads and writes in order to determine how different I/O profiles affect the bandwidth of each type of transfer.
+
+[Next: Thread and Block Scheduling](https://github.com/rshipley160/learn-cuda/wiki/Thread-and-Block-Scheduling)
