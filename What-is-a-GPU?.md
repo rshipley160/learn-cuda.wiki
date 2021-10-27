@@ -8,7 +8,7 @@ Early on, GPUs were highly specialized for rendering, meaning it was difficult, 
 
 ## How CPUs Work
 
-<img src="https://picc.io/VJBlXN4.png" height="250px" align="right"/>
+<img src="https://github.com/rshipley160/learn-cuda-images/blob/e63beb79dae5125d3d38b5fbe8bf9708eceb3d01/What%20is%20a%20GPU/simpleCPU.png" height="250px" align="right"/>
 
 Before getting to how GPUs work, it is handy to know how a CPU works for comparison, because both use the same types of internal components and largely follow the same processing pattern. At a high level, a typical CPU consists of 4 main components, shown on the right:  
 - The *control unit*, a microprocessor within the CPU that determines what the other components in the CPU should do based on the instructions it receives
@@ -31,7 +31,7 @@ This process, known as the *fetch-decode-execute cycle*, is repeated hundreds of
 
 ## How GPUs Work
   
-<img src="https://picc.io/hsCV9ub.png" height="300px" align="right"/>
+<img src="https://github.com/rshipley160/learn-cuda-images/blob/e63beb79dae5125d3d38b5fbe8bf9708eceb3d01/What%20is%20a%20GPU/simpleGPU.png" height="300px" align="right"/>
 
 GPUs also have 4 main component types, each of which has a CPU counterpart:  
 
