@@ -29,7 +29,7 @@ A one-dimensional kernel can be configured much like you are already used to: by
 
 ```cuda
 // kernelLaunch<<<blocksPerGrid, threadsPerBlock>>>()
-mykernel<<<1, 32>>>(); // This kernel has 1 block with 32 threads (i.e. 1 warp)
+mykernel1D<<<2, 32>>>(); // This kernel has 2 blocks with 32 threads each (for a total of 64 threads)
 ```
 
 There is a limit on the number of threads that can go in each block that is dependent on the GPU itself. Modern GPUs typically allow blocks to contain hundreds of threads, with top-of-the-line datacenter NVIDIA GPUs like the A100 allowing 1024 threads per block. The amount of blocks in a grid, however, is not nearly as limited and can even surpass the amount of execution cores physically available on the device, in which case the blocks will be scheduled as soon as the compute hardware becomes free.  
@@ -86,11 +86,11 @@ To launch a 2D kernel, we have to introduce a variable type that we have not yet
 In the snippet below, we construct two `dim3` objects, one for each aspect of the kernel configuration, before passing them the the kernel launch call in order to create our 2D kernel. Note that we only pass the `dim3` constructor 2 values - it fills in a 1 for the z-direction by default if a third argument is not provided.
 
 ```cuda
-dim3 threadsPerBlock2D = dim3(16, 16);
-dim3 blocksPerGrid2D   = dim3(1, 1)
+dim3 threadsPerBlock2D = dim3(4, 4);
+dim3 blocksPerGrid2D   = dim3(2, 2)
 
-// This kernel has 1 block with 16 threads along each axis (256 threads total)
-mykernel<<<threadsPerBlock2D, blocksPerGrid2D>>>();
+// This kernel has a 2x2 grid in which each block has 4 threads along each axis (64 threads total)
+myKernel2D<<<threadsPerBlock2D, blocksPerGrid2D>>>();
 ```
 
 To get an idea of what a fully 2D kernel grid looks like, take a look at the image to the right, which is a representation of a kernel with 2 threads per block axis, and 2 blocks per grid axis. The resulting kernel has (2 x 2 x 2 x 2) = 16 threads. The model also highlights how each thread can be indexed within their respective blocks using the x and y axes.
@@ -122,3 +122,49 @@ We can calculate a thread's ID in four steps, each represented by a different co
 
 Determining the unique ID of a target thread is a simple as calculating each of these four components and adding them together, as shown in the example.
 </div>
+
+### Three-dimensional Kernels
+
+Three-dimensional kernels are more specialized than two-dimensional kernels but still find use in many three-dimensional modeling and simulation applications in areas such as aerodynamics, thermodynamics, electromagnetics, as well as other fields in chemistry, physics, engineering, and more.
+
+#### Creating a 3D kernel
+
+To launch a 3D kernel we will once again make two objects of the `dim3` type, but this time we will provide the constructor with all 3 arguments, because we want to specify an explicit value for all 3 axes.
+
+```cuda
+dim3 threadsPerBlock3D = dim3(2,2,2);
+dim3 blocksPerGrid3D = dim3(2,2,2);
+
+// This kernel has a 2x2x2 grid in which each block has 2 threads along each axis (64 threads total)
+myKernel3D<<<threadsPerBlock3D, blocksPerGrid3D>>>();
+```
+
+The diagram below is a representation of the kernel grid created in the code above. As you can see, it consists of a 2x2x2 grid of blocks (each block is marked by the red lines in the image) which each contain a 2x2x2 group of threads. Each thread is marked with the coordinates of its block in blue (B(x, y, z) and its coordinates within its block (T(x,y,z)), which together uniquely identify every single thread.
+
+<p align="center">
+<img src="https://github.com/rshipley160/learn-cuda-images/blob/main/Thread%20and%20Block%20Scheduling/3D%20Configuration.png" height="500px"/>
+</p>
+
+#### Indexing three-dimensional kernels
+
+In three dimensions, producing a unique identifier becomes a bit more complicated, but still isn't overwhelming. By being smart about the order in which we choose to count our threads in along the various axes, we can arrive at a unique ID while adding only two more steps to the process we used for producing a unique ID in two dimensions.  
+
+To do this, we are essentially going to break up our 3D grid into 2D slices, and then account for the threads in each slice before accounting for threads that exist in the same slice as our target thread.
+
+Take a look at the color-coded image below for an exact breakdown of how each unique identifier is obtained. In this example, we are focused on the thread at B(1,1,1), T(1,1,1), or unique ID 63, because it highlights how each part of our ID equation plays in to the thread sum, which is the overall thread ID.
+
+<p align="center">
+<img src="https://github.com/rshipley160/learn-cuda-images/blob/main/Thread%20and%20Block%20Scheduling/3D%20Indexing.png" height="500px"/>
+</p>
+
+In the image, the pink, green, purple, and blue blocks represent the exact same parts of the formula that they did in the 2D example, because they account for all of the threads prior to the target thread within the same 2D plane that the thread is on, just as in the 2D example.
+
+The yellow block in the image corresponds to the expression `blockDim.x * blockDim.y * blockDim.z * gridDim.x * gridDim.y * blockIDx.z`, which accounts for all of the threads that are in blocks with a z-axis value less than that of the target thread block's. In the image, it covers the first two slices of the cube, or values 0-31, because the target thread is in a block with a z-value of 1. Thus, this equation adds all of the threads in the block before it which have a block z-value of 0.  
+
+The orange block serves a similar purpose, but instead of representing whole blocks with a block z-value less than the target thread's, it accounts for threads within the __same__ block that have a lower z-value. As you can see in the image, the third slice of the cube colored orange only contains threads with the index B(X, X, 1). Thus, this expression only has to account for all of the threads in a single block slice (`blockDim.x * blockDim.y * gridDim.x * gridDim.y`) times the number of slices prior to the target thread within the block - `threadIdx.z`.  
+
+After completing those two calculations, we have accounted for all of the threads prior to the 2D slice of the grid that the target thread is part of, and can thus treat it like a 2D problem. Hence we add all of the values used for generating unique 2D identifier to our z-index sum and get the total number of threads prior to the target - AKA its unique ID.
+
+If you've read and understood this far, congrats! You've made through one of the longer and tougher lessons in this series. By contrast, the next article on some of the common applications of parallelism ought to be a breeze.
+
+[Next: Common Parallel Applications](https://github.com/rshipley160/learn-cuda/wiki/Common-Parallel-Applications)
