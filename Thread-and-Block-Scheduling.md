@@ -167,4 +167,6 @@ After completing those two calculations, we have accounted for all of the thread
 
 If you've read and understood this far, congrats! You've made through one of the longer and tougher lessons in this series. By contrast, the next article on some of the common applications of parallelism ought to be a breeze.
 
+To the see the configuration and indexing of 1D, 2D, and 3D kernels in action, [check out the example program](https://github.com/rshipley160/learn-cuda/blob/main/Thread%20and%20Block%20Scheduling/thread_config.cu) made to accompany this tutorial.
+
 [Next: Common Parallel Applications](https://github.com/rshipley160/learn-cuda/wiki/Common-Parallel-Applications)
