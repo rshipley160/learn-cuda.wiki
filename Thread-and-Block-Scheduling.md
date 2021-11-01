@@ -142,7 +142,7 @@ myKernel3D<<<threadsPerBlock3D, blocksPerGrid3D>>>();
 The diagram below is a representation of the kernel grid created in the code above. As you can see, it consists of a 2x2x2 grid of blocks (each block is marked by the red lines in the image) which each contain a 2x2x2 group of threads. Each thread is marked with the coordinates of its block in blue (B(x, y, z) and its coordinates within its block (T(x,y,z)), which together uniquely identify every single thread.
 
 <p align="center">
-<img src="https://github.com/rshipley160/learn-cuda-images/blob/main/Thread%20and%20Block%20Scheduling/3D%20Configuration.png" height="500px"/>
+<img src="https://github.com/rshipley160/learn-cuda-images/blob/main/Thread%20and%20Block%20Scheduling/3D%20Configuration.png"/>
 </p>
 
 #### Indexing three-dimensional kernels
@@ -154,7 +154,7 @@ To do this, we are essentially going to break up our 3D grid into 2D slices, and
 Take a look at the color-coded image below for an exact breakdown of how each unique identifier is obtained. In this example, we are focused on the thread at B(1,1,1), T(1,1,1), or unique ID 63, because it highlights how each part of our ID equation plays in to the thread sum, which is the overall thread ID.
 
 <p align="center">
-<img src="https://github.com/rshipley160/learn-cuda-images/blob/main/Thread%20and%20Block%20Scheduling/3D%20Indexing.png" height="500px"/>
+<img src="https://github.com/rshipley160/learn-cuda-images/blob/main/Thread%20and%20Block%20Scheduling/3D%20Indexing.png"/>
 </p>
 
 In the image, the pink, green, purple, and blue blocks represent the exact same parts of the formula that they did in the 2D example, because they account for all of the threads prior to the target thread within the same 2D plane that the thread is on, just as in the 2D example.
