@@ -31,7 +31,7 @@ __global__ void block_add_reduce(int *array, int arraySize) {
     }
 }
 ```
-This is our entire block reduction kernel. If it seems simple, that's because it is. All we do is set our initial stride to be the number of threads in the block. Our driver code is going to set our block size to be half as many threads large as our array, so stride will also be half the number of elements in the array. Every iteration, we check to see if each thread is still active and use it to sum two values in the array separated by the stride.
+This is our entire block reduction kernel. If it seems simple, that's because it is. All we do is set our initial stride to be the number of threads in the block. Our driver code is going to set our block size to be half as many threads large as our array, so stride will also be half the number of elements in the array. Every iteration, we check to see if each thread is still active and use it to sum two values in the array separated by the stride. Stride then gets _bit shifted_ to the right which essentially divides it by two.
 
 The last line, `__syncthreads()`, synchronizes all of the threads that are in a single block of a kernel. We do this because, unlike warps, whole thread blocks are not guaranteed to run in lockstep and individual warps will often overlap one another in execution, which can cause a race condition if not handled appropriately. By synchronizing at the end of each loop, we ensure that no thread advances to the next iteration of the loop before all of the threads have completed the current iteration.  
 If you're a bit confused by this talk of race conditions and synchronization, fear not! It should become a lot clearer in the next article on the basics of asynchronous execution.  
