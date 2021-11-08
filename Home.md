@@ -11,7 +11,7 @@ Welcome to the knowledge base. All you need to get started is a CUDA-enabled dev
 5. [Performance Experiment: On-GPU vs Off-GPU Bandwidth](https://github.com/rshipley160/learn-cuda/wiki/Performance-Experiment:-On-GPU-vs-Off-GPU-Bandwidth)
 6. [Thread and Block Scheduling](https://github.com/rshipley160/learn-cuda/wiki/Thread-and-Block-Scheduling)
 7. Common Parallel Applications  
-    a. [Reduction](https://github.com/rshipley160/learn-cuda/wiki/Common-Parallel-Applications)  
+    a. [Reduction](https://github.com/rshipley160/learn-cuda/wiki/Reduction)  
     b. [Matrix Multiplication](https://github.com/rshipley160/learn-cuda/wiki/Matrix-Multiplication)  
 ## Asynchronous Computing Using CUDA
 1. Introduction to Asynchronous Computing
