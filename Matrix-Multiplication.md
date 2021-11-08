@@ -37,9 +37,10 @@ If the kernel is configured in this way, we can simply calculate each thread's v
 
 ```cuda
 // The row of the output cell
-int i = blockDim.x * blockIdx.x + threadIdx.x;
+int i = blockDim.y * blockIdx.y + threadIdx.y;
+
 // The column of the output cell
-int j = blockDim.y * blockIdx.y + threadIdx.y;
+int j = blockDim.x * blockIdx.x + threadIdx.x;
 
 for (int k = 0; k <= A.cols; k++) {
     C[i][j] += A[i][k] * B[k][i];
@@ -51,9 +52,10 @@ The keen CUDA programmer may notice that we are still using pseudocode here; the
 Instead, the best way we have to approximate a matrix in CUDA is to _linearize_ the contents of our matrices, which is to format their two-dimensional contents into a one-dimensional container. All we have to do in order to achieve this is use the row value of the matrix to skip ahead one row's worth of values in the array, which looks like this in our pseudocode turned actual code example: 
 ```cuda
 // The row of the output cell
-int i = blockDim.x * blockIdx.x + threadIdx.x;
+int i = blockDim.y * blockIdx.y + threadIdx.y;
+
 // The column of the output cell
-int j = blockDim.y * blockIdx.y + threadIdx.y;
+int j = blockDim.x * blockIdx.x + threadIdx.x;
 
 // Total number of threads in one row of the kernel grid
 int rowSize = gridDim.x * blockDim.x;
