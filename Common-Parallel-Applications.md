@@ -1,9 +1,5 @@
 [Previous: Thread and Block Scheduling](https://github.com/rshipley160/learn-cuda/wiki/Thread-and-Block-Scheduling)  
 
-In this article we are going to show implementations of two very common GPU operations: reductions and matrix arithmetic.
-
-# Reductions
-
 A _reduction_ is the process of applying an associative function to all elements in a set, combining all of the values within the set into a single value.
 The function used inside a reduction can be any function that follows the mathematical principal of _associativity_, meaning that the order in which the operands are evaluated does not change the end result.  
 Addition is an example of an associative function, because (4 + 2) + 6 = 4 + (2 + 6), but subtraction is not associative, because (4 - 2) - 6 &ne; 4 - (2 - 6). Other associative functions include multiplication, min, max, and the boolean operators AND, OR, and XOR to name a few. You can also use custom functions in your reductions as long as they follow associativity.
@@ -36,11 +32,8 @@ This is our entire block reduction kernel. If it seems simple, that's because it
 The last line, `__syncthreads()`, synchronizes all of the threads that are in a single block of a kernel. We do this because, unlike warps, whole thread blocks are not guaranteed to run in lockstep and individual warps will often overlap one another in execution, which can cause a race condition if not handled appropriately. By synchronizing at the end of each loop, we ensure that no thread advances to the next iteration of the loop before all of the threads have completed the current iteration.  
 If you're a bit confused by this talk of race conditions and synchronization, fear not! It should become a lot clearer in the next article on the basics of asynchronous execution.  
   
-Another thing to note about this kernel is that it is somewhat fragile - it only works for arrays of even sizes, and is limited to only a few hundred elements since it is bound by the number of threads that can fit in a single block.
+Another thing to note about this kernel is that it is somewhat fragile - it only works for arrays of even sizes, and is limited to only a few hundred elements since it is bound by the number of threads that can fit in a single block. More robust reduction algorithms can and do exist, but there is much more to dig in to in those versions than could appropriately be covered at this level.
 
 The rest of the one-block reduction program is pretty simple, so we won't go into detail here, but it can be found [here](https://github.com/rshipley160/learn-cuda/blob/main/Common%20Parallel%20Applications/block_add_reduce.cu) if you want to run it for yourself.
 
-## Matrix Arithmetic
-
-This section is a Work In Progress. Please bear with us as it will be updated soon!
-
+[Next: Matrix Multiplication](Matrix-Multiplication)
