@@ -84,6 +84,6 @@ __global__ void matrix_mul(float *A, float *B, float *C, int hiddenDim) {
 }
 ```
 
-From there, all you need to do to test out this kernel is initialize some matrices (flattened matrices in the form of arrays, that is) and configure the kernel with the same amount of threads as there are columns in A and rows in B. After you've had a go at it, take a look at the full example code and see how your code stacks up.
+From there, all you need to do to test out this kernel is initialize some matrices (flattened matrices in the form of arrays, that is) and configure the kernel with the same amount of threads as there are columns in A and rows in B. After you've had a go at it, take a look at the [full example code](https://github.com/rshipley160/learn-cuda/blob/main/Matrix%20Multiplication/matrix_mul.cu) and see how your code stacks up.
 
-[Next: Intro to Asynchronous Computing]()
+[Next: Intro to Asynchronous Computing](https://github.com/rshipley160/learn-cuda/wiki/Intro-to-Asynchronous-Computing)
