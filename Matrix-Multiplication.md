@@ -70,9 +70,10 @@ With that decision made, here is our completed matrix multiplication kernel:
 ```cuda
 __global__ void matrix_mul(float *A, float *B, float *C, int hiddenDim) {
     // The row of the output cell
-    int i = blockDim.x * blockIdx.x + threadIdx.x;
+    int i = blockDim.y * blockIdx.y + threadIdx.y;
+
     // The column of the output cell
-    int j = blockDim.y * blockIdx.y + threadIdx.y;
+    int j = blockDim.x * blockIdx.x + threadIdx.x;
 
     // Total number of threads in one row of the kernel grid
     int rowSize = gridDim.x * blockDim.x;
