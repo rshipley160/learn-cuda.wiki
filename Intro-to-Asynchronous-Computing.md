@@ -8,7 +8,7 @@ _Synchronous_ programs are those in which each part of the program is completed 
 
 _Asynchronous_ programs do not have such restrictions. When we launch a kernel _asynchronously_ the CPU can continue to complete other work while the GPU runs the kernel, allowing for higher overall throughput. GPU memory transfers can also be asynchronous, allowing GPU kernels and CPU processing to occur while a memory transfer is taking place.
 
-You can see this very clearly in the image to the right: in the synchronous diagram (left) the CPU has to wait on the GPU kernel to complete before it can continue on to its other tasks, while the CPU in the _asynchronous diagram has no such restriction, and both tasks complete much sooner as a result.
+You can see this very clearly in the image to the right: in the synchronous diagram (left) the CPU has to wait on the GPU kernel to complete before it can continue on to its other tasks, while the CPU in the asynchronous diagram (right) has no such restriction, and both tasks complete much sooner as a result.
 
 In CUDA, asynchronous execution is made possible through streams, which we will introduce in the next article.
 
