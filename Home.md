@@ -19,7 +19,7 @@ Welcome to the knowledge base. All you need to get started is a CUDA-enabled dev
 3. [Asynchronous Memory Transfers](https://github.com/rshipley160/learn-cuda/wiki/Asynchronous-Memory-Transfers)
 4. [Performance Experiment: Multi-stream Parallelism](https://github.com/rshipley160/learn-cuda/wiki/Performance-Experiment:-Multi-Stream-Parallelism)
 5. [Basic Synchronization Methods](https://github.com/rshipley160/learn-cuda/wiki/Basic-Synchronization-Methods)
-6. Event-Based Synchronization and Dependencies
+6. [Events and Dependencies](https://github.com/rshipley160/learn-cuda/wiki/Events-and-Dependencies)
 7. Performance Experiment: Event-Based Synchronization vs Explicit Synchronization
 8. The Graph Model
 9. Creating a CUDA Graph using Stream Capture
