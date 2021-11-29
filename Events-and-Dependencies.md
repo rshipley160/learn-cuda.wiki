@@ -1,4 +1,4 @@
-[Previous: Basic Synchronization Methods](https://github.com/rshipley160/learn-cuda/wiki/Basic-Synchronization-Methods)
+[Previous: Basic Synchronization Methods](https://github.com/rshipley160/learn-cuda/wiki/Basic-Synchronization-Methods)  
 As we alluded to in the previous tutorial, this tutorial will cover events and how they can be used to order execution of asynchronous streams to ensure that no data hazards are introduced.
 
 ## Setup
