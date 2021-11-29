@@ -21,11 +21,11 @@ Welcome to the knowledge base. All you need to get started is a CUDA-enabled dev
 5. [Basic Synchronization Methods](https://github.com/rshipley160/learn-cuda/wiki/Basic-Synchronization-Methods)
 6. [Events and Dependencies](https://github.com/rshipley160/learn-cuda/wiki/Events-and-Dependencies)
 7. Performance Experiment: Event-Based Synchronization vs Explicit Synchronization
-8. The Graph Model
-9. Creating a CUDA Graph using Stream Capture
-10. Performance Experiment: Graphs vs Streams vs Synchronous Kernels
-11. Performance Experiment: Increasing the Amount of Graph Nodes
-12. CUDA Graph API
-13. Synchronization & Dependencies Inside CUDA Graphs
-14. [Using Host Functions in Graphs & Streams](https://github.com/rshipley160/learn-cuda/wiki/Using-Host-Functions-with-Graphs-&-Streams)
-15. Graph API Node Glossary & Usage Examples
+8. [CUDA Graphs](https://github.com/rshipley160/learn-cuda/wiki/CUDA-Graphs)  
+    a. Creating graphs with stream capture
+    b. Creating graphs explicitly  
+    c. Synchronization and dependencies inside graphs  
+    d. [Using Host Functions with Graphs & Streams](https://github.com/rshipley160/learn-cuda/wiki/Using-Host-Functions-with-Graphs-&-Streams)  
+    e. Graph node glossary
+9. Performance Experiment: Graphs vs Streams vs Synchronous Kernels
+10. Performance Experiment: Increasing the Amount of Graph Nodes
