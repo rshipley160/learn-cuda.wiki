@@ -111,6 +111,8 @@ Enter events: just as we discussed when timing our performance experiments early
 
 To synchronize the first `elementSum` kernel after our concurrent product kernels, we need the sum kernel to wait on both the bPlus and bMinus streams to finish their multiplication tasks. This is done implicitly for the bPlus stream because the sum kernel is added to the bPlus stream after the product kernel, and all tasks in the same stream are completed sequentially. That means we only have to explicitly synchronize the sum kernel with the product kernel on the bMinus stream.  
 
+### Recording Events
+
 First, we have to record an event that occurs __after__ the bMinus stream has completed its task and is ready to move on. We can do this by recording the event in the bMinus stream. Note that the second parameter of `cudaEventRecord` is `bMinus` instead of 0. This is because we want to record the event in the bMinus stream, rather than the host stream.
 ```cuda
     // Concurrent
@@ -118,6 +120,9 @@ First, we have to record an event that occurs __after__ the bMinus stream has co
     elementwiseProduct<<<gridSize, BLOCK_SIZE, 0, bPlus>>>(a, c, -4, sol2, NUM_ELEMENTS);
     cudaEventRecord(bMinusComplete, bMinus); // Signal bMinus completion of product kernel
 ```
+
+### Waiting on Events
+
 Now we have to make the next kernel launch on bPlus actually wait on the event we just recorded to actually occur - just recording the event by itself does not cause this to happen. We do this by calling `cudaStreamWaitEvent` just before the item that requires synchronization. You'll notice that `cudaStreamWaitEvent` requires two parameters: an event, and a stream. The stream specifies the stream that is to delay its execution, and the event is the event to be waited on. By passing it the parameters `bPlus` and `bMinusComplete`, we are effectively making bPlus wait on the bMinus stream to complete a task. The same method can be used to make streams wait on each other in a peer-to-peer fashion, as in this case, as well as a many-to-one or one-to-many configuration.
 ```cuda
     // Wait on product calculations to complete
