@@ -5,7 +5,7 @@ Since we've now covered the basics of what a graph is and the motivation for usi
 The stream capture method was implemented so that existing workflows could be converted to graphs with minimal effort on the programmer's part. The main idea is that we can tell CUDA to capture the work a stream is doing, (rather than actually doing the work) and at the end of the capture CUDA will transform the captured workflow into a fully functional graph.
 
 ## Graph Creation
-To get started, we'll copy the [quadratic_solver](https://github.com/rshipley160/learn-cuda/blob/main/Events%20and%20Dependencies/quadratic_solver.cu) program from the [Events and Dependencies]((https://github.com/rshipley160/learn-cuda/wiki/Events-and-Dependencies) tutorial into a new file that will become a graph implementation of the quadratic formula solver that we created in that article.
+To get started, we'll copy the [quadratic_solver](https://github.com/rshipley160/learn-cuda/blob/main/Events%20and%20Dependencies/quadratic_solver.cu) program from the [Events and Dependencies](https://github.com/rshipley160/learn-cuda/wiki/Events-and-Dependencies) tutorial into a new file that will become a graph implementation of the quadratic formula solver that we created in that article.
 
 The first thing we'll need to add is the graph object itself. This follows mostly the same pattern as stream and event creation.
 ```cuda
