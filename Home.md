@@ -22,7 +22,7 @@ Welcome to the knowledge base. All you need to get started is a CUDA-enabled dev
 6. [Events and Dependencies](https://github.com/rshipley160/learn-cuda/wiki/Events-and-Dependencies)
 7. Performance Experiment: Event-Based Synchronization vs Explicit Synchronization
 8. [CUDA Graphs](https://github.com/rshipley160/learn-cuda/wiki/CUDA-Graphs)  
-    a. Creating graphs with stream capture  
+    a. [Creating graphs with stream capture](https://github.com/rshipley160/learn-cuda/wiki/Creating-graphs-with-stream-capture)  
     b. Creating graphs explicitly  
     c. Synchronization and dependencies inside graphs  
     d. [Using Host Functions with Graphs & Streams](https://github.com/rshipley160/learn-cuda/wiki/Using-Host-Functions-with-Graphs-&-Streams)  
