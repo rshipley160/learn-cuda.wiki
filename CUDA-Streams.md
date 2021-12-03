@@ -1,113 +1,178 @@
 [Previous: Intro to Asynchronous Computing](https://github.com/rshipley160/learn-cuda/wiki/Intro-to-Asynchronous-Computing)
 
-In the last article, we went over the basic concept of asynchronous computing, most importantly that it frees up the CPU to perform other tasks while our GPU kernel is running.  
+PLEASE READ: This article is a work in progress and is incomplete and somewhat incomprehensible at the moment. Proceed with caution!
 
-In this article, we're going to take advantage of asynchronous processing to fill some arrays on both the GPU and CPU, and observe the performance increase we get from doing so compared to performing the same task synchronously.
+In the last article, we went over the basic concept of asynchronous computing, most importantly that it allows the GPU to perform multiple tasks in parallel with one another.
+
+In this article, we're going to take advantage of asynchronous processing to perform multiple matrix multiplication operations in parallel and observe the speedup we get from doing so.
 
 ## Problem Setup
 
-First let's define the synchronous algorithm for our array filling function. Not only with this give us a baseline to compare the performance of the asynchronous method to, it also gives as a foundation to work from when we start looking at how to make a method asynchronous.
-In essence, what we want is a function that will fill two arrays, one on the host side and one on the device side, with a specified value.
+For this problem, we will use the same matrix multiplication kernel introduced in the [matrix multiplication tutorial](https://github.com/rshipley160/learn-cuda/wiki/Matrix-Multiplication). In case you didn't read that tutorial or need a refresher, here are the basics of the algorithm we're going to be using:  
+- The kernel is launched using 2D blocks and grids  
+- Each thread corresponds to a single element in the output matrix  
+- The x and y index of each thread are used to the row and column of the output  
+- That in turn determine the input values to use  
+- Each thread computes and stores the dot product of each individual row/column combination  
 
-On the GPU side, we can use a simple kernel that has each thread set an element of the array based on its unique ID.
-```cuda
-// Fill an array with a given value
-__global__ void array_fill_1D(int *array, int arraySize, int value) {
-    int id = blockDim.x * blockIdx.x + threadIdx.x;
+## Synchronous Execution
 
-    // Protect against accesses outside of array bounds
-    if (id < arraySize)
-        array[id] = value;
-}
-```
-From there, we are ready to create the synchronous version of the CPU/GPU fill function, which I've named `twinArrayFill` because it fills two arrays that reside on two different devices but are otherwise identical.
+Because the purpose of this tutorial is to highlight the advantages that asynchronous execution can offer, in addition to how it can be achieved, our example is going to include two separate matrix multiplication problems, so our synchronous version will be very similar to the original matrix multiplication example, just with double the inputs and outputs and double the kernel launches.
 
-```cuda
-void sync_twinArrayFill(int *h_array, int * d_array, int arraySize, int value) {
-    const int BLOCK_SIZE = 512;
+We will also be adding in events like we have done before so that we can capture the amount of time the synchronous version of the function takes.  
 
-    // Determine how many 512-thread blocks are needed to fill the array
-    int gridSize = arraySize / BLOCK_SIZE;
-    // Add an extra block if arraySize isn't evenly divisible by BLOCK_SIZE
-    gridSize += (arraySize % BLOCK_SIZE) ? 1 : 0;
+Let's also wrap this whole thing up in a function that returns a `float` so that we can have an independent function that times itself and can return the time it takes, rather than trying to do all of that from the program driver directly.
 
-    array_fill_1D<<<gridSize, BLOCK_SIZE>>>(d_array, arraySize, value);
+```cuda 
+float syncDoubleMatrix(int rows, int cols, int vectorLength) {
 
-    for (int i=0; i<arraySize; i++)
-        h_array[i] = value;
 }
 ```
 
-So as you can see, all we are doing is determining what the appropriate size of the kernel is (based on the size of the array), running the GPU array fill kernel, and then iterating through the CPU array to fill it at the end.  
+Inside of this function, we will first allocate two input matrices, an output matrix, and two events for timing kernel completion.
 
-Now let's do the same thing asynchronously!
+```cuda 
+float syncDoubleMatrix(int rows, int cols, int vectorLength) {
+    float *A, *B, *C; // A and B are inputs, C is output
+    cudaMalloc(&A, sizeof(float)*rows*vector_length);
+    cudaMalloc(&B, sizeof(float)*cols*vector_length);
+    cudaMalloc(&C, sizeof(float)*rows*cols);
+
+    float *A2, *B2, *C2; // A2 and B2 are inputs, C2 is output
+    cudaMalloc(&A2, sizeof(float)*rows*vector_length);
+    cudaMalloc(&B2, sizeof(float)*cols*vector_length);
+    cudaMalloc(&C2, sizeof(float)*rows*cols);
+
+    cudaEvent_t clockStart, clockStop;
+    cudaEventCreate(&clockStart);
+    cudaEventCreate(&clockStop);
+```
+Then we simply fill the input matrices and launch our two kernels as normal. Well, almost. In this case, because we are wanting to compare timing, we want to run the process two times: once before timing to prevent cold-start issues from affecting our output time, and once when we actually use the events to time the operation.
+
+```cuda
+    // Fill input matrices with 1s
+    matrix_fill<<<dim3(rows / BLOCK_LENGTH + 1, vector_length / BLOCK_LENGTH + 1), dim3(BLOCK_LENGTH, BLOCK_LENGTH)>>>(A, rows, vector_length, 1);
+    matrix_fill<<<dim3(vector_length / BLOCK_LENGTH + 1, cols/ BLOCK_LENGTH + 1), dim3(BLOCK_LENGTH, BLOCK_LENGTH)>>>(B, vector_length, cols, 1);
+
+    matrix_fill<<<dim3(rows / BLOCK_LENGTH + 1, vector_length / BLOCK_LENGTH + 1), dim3(BLOCK_LENGTH, BLOCK_LENGTH)>>>(A2, rows, vector_length, 1);
+    matrix_fill<<<dim3(vector_length / BLOCK_LENGTH + 1, cols/ BLOCK_LENGTH + 1), dim3(BLOCK_LENGTH, BLOCK_LENGTH)>>>(B2, vector_length, cols, 1);
+
+    // Do a dry run to warm up the GPU
+    matrix_mul<<<dim3(rows / BLOCK_LENGTH + 1, cols / BLOCK_LENGTH + 1)>>>(A, B, C, rows, cols, vector_length);
+    matrix_mul<<<dim3(rows / BLOCK_LENGTH + 1, cols / BLOCK_LENGTH + 1)>>>(A2, B2, C2, rows, cols, vector_length);
+
+    // Start the timer and do it for real
+    cudaEventRecord(clockStart);
+    
+        matrix_mul<<<dim3(rows / BLOCK_LENGTH + 1, cols / BLOCK_LENGTH + 1)>>>(A, B, C, rows, cols, vector_length);
+        matrix_mul<<<dim3(rows / BLOCK_LENGTH + 1, cols / BLOCK_LENGTH + 1)>>>(A2, B2, C2, rows, cols, vector_length);
+
+    cudaEventRecord(clockStop);
+
+    // Wait for event to be reached
+    cudaEventSynchronize(clockStop);
+
+    // Get completion time and return
+    float timeElapsed;
+    cudaEventElapsedTime(&timeElapsed, clockStart, clockStop);
+
+    return timeElapsed;
+}
+```
 
 ## Asynchronous Execution Using Streams
 
-Now we have the basic function that we want to make asynchronous, but how do we actually go about making sure that the GPU kernel actually runs asynchronously?  
+So now we have the basic function that we want to make asynchronous, but how do we actually go about making sure that the second kernel runs parallel to the first?  
 
 The answer to this lies in _streams_. In CUDA nomenclature, _streams_ refer to individual lines of execution that each accomplish a sequential set of tasks independently of one another. By separating tasks into separate streams, we allow them to happen concurrently, which is how we enable our programs to become asynchronous. If one or more of our tasks __do__ depend on other tasks, we can put those tasks in the same stream, because all of the tasks in any individual stream are still executed sequentially.  
 
-For this reason, a program is not asynchronous just because it uses a stream. In fact, we have already demonstrated this in all of our prior programs: though you likely did not know it at the time, all of those programs were running in stream 0, CUDA's _default stream_. Unless explicitly specified, all host and device operations in a CUDA program run on stream 0, which causes them to be executed sequentially. To take advantage of the asynchronous execution CUDA offers, we need to create a new stream to run our asynchronous tasks in.  
+For this reason, a program is not asynchronous just because it uses a stream. In fact, we have already demonstrated this in all of our prior programs: though you likely did not know it at the time, all of those programs were running in stream 0, CUDA's _default stream_. Unless explicitly specified, all GPU operations in a CUDA program run on stream 0, which causes them to be executed sequentially. To take advantage of the asynchronous execution CUDA offers, we need to create a new stream to run our asynchronous tasks in.  
 
-Let's do this right at the top of our `async_twinArrayFill` function:
+Let's start by copying the contents of our `syncDoubleMatrix` function into a new `asyncDoubleMatrix` function:
 
 ```cuda
-void async_twinArrayFill(int *h_array, int * d_array, int arraySize, int value) {
-    cudaStream_t stream;
-    cudaStreamCreate(&stream);
+float asyncDoubleMatrix(int rows, int cols, int vectorLength) {
+    float *A, *B, *C; // A and B are inputs, C is output
+    cudaMalloc(&A, sizeof(float)*rows*vector_length);
+    cudaMalloc(&B, sizeof(float)*cols*vector_length);
+    cudaMalloc(&C, sizeof(float)*rows*cols);
+
+    float *A2, *B2, *C2; // A2 and B2 are inputs, C2 is output
+    cudaMalloc(&A2, sizeof(float)*rows*vector_length);
+    cudaMalloc(&B2, sizeof(float)*cols*vector_length);
+    cudaMalloc(&C2, sizeof(float)*rows*cols);
+
+    cudaEvent_t clockStart, clockStop;
+    cudaEventCreate(&clockStart);
+    cudaEventCreate(&clockStop);
+    // Fill input matrices with 1s
+    matrix_fill<<<dim3(rows / BLOCK_LENGTH + 1, vector_length / BLOCK_LENGTH + 1), dim3(BLOCK_LENGTH, BLOCK_LENGTH)>>>(A, rows, vector_length, 1);
+    matrix_fill<<<dim3(vector_length / BLOCK_LENGTH + 1, cols/ BLOCK_LENGTH + 1), dim3(BLOCK_LENGTH, BLOCK_LENGTH)>>>(B, vector_length, cols, 1);
+
+    matrix_fill<<<dim3(rows / BLOCK_LENGTH + 1, vector_length / BLOCK_LENGTH + 1), dim3(BLOCK_LENGTH, BLOCK_LENGTH)>>>(A2, rows, vector_length, 1);
+    matrix_fill<<<dim3(vector_length / BLOCK_LENGTH + 1, cols/ BLOCK_LENGTH + 1), dim3(BLOCK_LENGTH, BLOCK_LENGTH)>>>(B2, vector_length, cols, 1);
+
+    // Do a dry run to warm up the GPU
+    matrix_mul<<<dim3(rows / BLOCK_LENGTH + 1, cols / BLOCK_LENGTH + 1)>>>(A, B, C, rows, cols, vector_length);
+    matrix_mul<<<dim3(rows / BLOCK_LENGTH + 1, cols / BLOCK_LENGTH + 1)>>>(A2, B2, C2, rows, cols, vector_length);
+
+    // Start the timer and do it for real
+    cudaEventRecord(clockStart);
+    
+        matrix_mul<<<dim3(rows / BLOCK_LENGTH + 1, cols / BLOCK_LENGTH + 1)>>>(A, B, C, rows, cols, vector_length);
+        matrix_mul<<<dim3(rows / BLOCK_LENGTH + 1, cols / BLOCK_LENGTH + 1)>>>(A2, B2, C2, rows, cols, vector_length);
+
+    cudaEventRecord(clockStop);
+
+    // Wait for event to be reached
+    cudaEventSynchronize(clockStop);
+
+    // Get completion time and return
+    float timeElapsed;
+    cudaEventElapsedTime(&timeElapsed, clockStart, clockStop);
+
+    return timeElapsed;
+}
 ```
 
-These two lines are the first steps to using streams in any CUDA program. First, a stream must be declared as type `cudaStream_t`, and then, before it can be used, it must be initialized using `cudaStreamCreate`. Failing to initialize a stream before attempting to run a task on it will likely cause your program to crash.
+Now all we have to do is create a second stream for the second kernel to run on, and then tell it to actually run on that stream. We also have to do some cleanup afterwards but we'll get to that later.
+
+```cuda
+    cudaStream_t secondStream;
+    cudaStreamCreate(&secondStream);
+```
+
+These two lines are the first steps to using streams in any CUDA program. Before a stream is valid, it must be declared as type `cudaStream_t` and then it must be initialized using `cudaStreamCreate`. Failing to initialize a stream before attempting to run a task on it will likely cause your program to crash.
 
 With our stream initialized, we can make two other minor modifications in order to get our asynchronous function up and running.  
-In our kernel launch, we add two more parameters within the triple angled brackets:
+In both launches of our secondary multiplication kernel, we need add two more parameters within the triple angled brackets:
 ```cuda
-array_fill_1D<<<gridSize, BLOCK_SIZE, 0, stream>>>(d_array, arraySize, value);
+matrix_mul<<<dim3(rows / BLOCK_LENGTH + 1, cols / BLOCK_LENGTH + 1), 0, secondStream>>>(A2, B2, C2, rows, cols, vector_length);
 ```
 
-The third value, 0, sets the amount of shared memory we would like the kernel to use. Since our array fill kernel does not use shared memory, we can set this to 0.
+The third value, 0, sets the amount of shared memory we would like the kernel to use, in bytes. Since our array fill kernel does not use shared memory, we can set this to 0.
 
-The fourth value is where we can specify the stream that we want the kernel to run on. By default, its value is 0 as a signal that it should run on the default execution stream, but you can designate the kernel to run on any other stream you have created simply by passing the intended stream as the fourth parameter to the kernel configuration.
+The fourth value is where we can specify the stream that we want the kernel to run on. By default, every kernel runs on stream 0, but you can designate the kernel to run on any other stream you have created simply by passing the intended stream as the fourth parameter to the kernel configuration, in this case `secondStream`.
 
-One other change we have to make is the addition of a call to `cudaStreamSynchronize` right before the end of the function:
+## Stream Cleanup 
+
+One other change we have to make is the addition of a call to `cudaStreamSynchronize` right before we record our clockStop event:
 ```cuda
-cudaStreamSynchronize(stream);
+cudaStreamSynchronize(secondStream);
 ```
 By issuing a call to synchronize with another stream, we can cause one stream (the __waiting stream__; the stream calling the cudaStreamSynchronize function) to wait on another stream (the __active stream__ passed as a parameter to cudaStreamSynchronize) to complete. This form of synchronization causes the waiting stream to delay execution of all of its other tasks until all of the tasks currently dispatched to the active stream have been completed.  
 
-In this case, we want the default stream to wait on our new stream to complete because we want to ensure that both the CPU and GPU arrays are filled before allowing the function to return. It is also very important to note that the call to synchronize the streams is placed _after_ the lines of CPU coed we want to process asynchronously. Synchronizing the GPU stream before filling the CPU array would negate our efforts to run them asynchronously, since the CPU would still be waiting on the GPU to complete before beginning to fill the host-side array.
+In this case, we want the default stream to wait on our new stream to complete because we want to ensure that both the default stream and the second stream have completed before we record the event. Otherwise the recorded time may not accurately reflect the amount of time it takes for the second stream to complete its task.  
+It is also very important to note that the call to synchronize the streams is placed _after_ the asynchronous array launch. Synchronizations can cause very large delays that eat GPU and CPU time if you are not careful, so you should be careful to use them as little as possible and to wait until the last viable moment to do so.
 
-At the very end of our asynchronous function, we need to add one more API call. This time, we are going to be deallocating our stream:
+Finally, at the very end of our asynchronous function, we need to add one more API call. This time, we are going to be deallocating our stream:
 ```cuda
-cudaStreamDestroy(stream);
+cudaStreamDestroy(secondStream);
 ```
 Just as you allocate and deallocate memory using `malloc` and `free`, so too are streams allocated via `cudaStreamCreate` and `cudaStreamDestroy`. Your programs will run without deallocating streams just as they will without deallocating memory, but that does not make it any less important to do so in either case.  
 
-Adding these four changes (stream creation & initialization, modified kernel configuration, stream synchronization, and stream deallocation), we have successfully converted our synchronous twinArrayFill into an asynchronous function which can fill GPU and CPU arrays at the same time.
+Adding these four changes (stream creation & initialization, modified kernel configuration, stream synchronization, and stream deallocation), we have successfully converted our synchronous double matrix multiplier into an asynchronous one, which will hopefully be able to do the task twice as fast!
 
-```cuda
-void async_twinArrayFill(int *h_array, int * d_array, int arraySize, int value) {
-    cudaStream_t stream;
-    cudaStreamCreate(&stream);
-
-    const int BLOCK_SIZE = 512;
-
-    // Determine how many 512-thread blocks are needed to fill the array
-    int gridSize = arraySize / BLOCK_SIZE;
-    // Add an extra block if arraySize isn't evenly divisible by BLOCK_SIZE
-    gridSize += (arraySize % BLOCK_SIZE) ? 1 : 0;
-
-    array_fill_1D<<<gridSize, BLOCK_SIZE, 0, stream>>>(d_array, arraySize, value);
-
-    for (int i=0; i<arraySize; i++)
-        h_array[i] = value;
-
-    cudaStreamSynchronize(stream);
-
-    cudaStreamDestroy(stream);
-}
-```
 
 ## Timing GPU Functions Using Events
 
@@ -238,4 +303,4 @@ If you divide the asynchronous time by the synchronous time, you can see that th
 
 If you want to take a look at the full program for our synchronous vs asynchronous example, you can check it out [here](https://github.com/rshipley160/learn-cuda/blob/main/CUDA%20Streams/cuda-streams.cu). Otherwise, you are ready to move on to the next article on asynchronous memory transfers.
 
-[Next: Asynchronous Memory Transfers]()
+[Next: Asynchronous Memory Transfers](https://github.com/rshipley160/learn-cuda/wiki/Asynchronous-Memory-Transfers)
