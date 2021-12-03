@@ -1,18 +1,14 @@
 [Previous: Common Parallel Applications-Matrix Multiplication](https://github.com/rshipley160/learn-cuda/wiki/Matrix-Multiplication)
 
-So far, all of the programs we have written and the topics we have discussed have been in the context of _synchronous_ programs.  
+So far, all of the GPU kernels we have run have been _synchronous_ to one another, meaning that if we were to launch three kernels in a row, they would all be completed sequentially, one after the other until the entire set of tasks that have been sent to the GPU have been completed.
 
-
-
-_Synchronous_ programs are those in which each part of the program is completed sequentially, one after the other. When we launch a kernel or initiate a memory transfer on the GPU in a synchronous manner, the CPU waits for that process to complete before proceeding to the next part of the program.  
-
-_Asynchronous_ programs do not have such restrictions. When we launch a kernel _asynchronously_ the CPU can continue to complete other work while the GPU runs the kernel, allowing for higher overall throughput. GPU memory transfers can also be asynchronous, allowing GPU kernels and CPU processing to occur while a memory transfer is taking place.
+_Asynchronous_ programs do not have such restrictions. When we launch kernels _asynchronously_, they do not have to wait on one another to complete and can run in parallel with one another. Another __very effective__ use of concurrent GPU usage is asynchronous memory transfer, which is covered in more detail in the next article.
 
 <p align="center">
 <img src="https://github.com/rshipley160/learn-cuda-images/blob/main/Intro%20to%20Asynchronous%20Computing/sync-vs-async.png" height="400px"/>
 </p>
 
-You can see this very clearly in the image above: in the synchronous diagram (left) the CPU has to wait on the GPU kernel to complete before it can continue on to its other tasks, while the CPU in the asynchronous diagram (right) has no such restriction, and both tasks complete much sooner as a result.
+You can see this very clearly in the image above: in the synchronous diagram (left) the GPU completes both kernels sequentially, while in the asynchronous diagram (right) the GPU work is split between two separate _streams_ of execution, and the program can complete much sooner as a result.
 
 ## Risks of Asynchronous Execution
 
@@ -23,7 +19,5 @@ Specifically, race conditions on shared memory give rise to _data hazards_ which
 - Read after write, meaning that a read was supposed to happen before an update, but happens after  
 
 To avoid race conditions and data hazards, asynchronous processes can be synchronized with one another at certain points in a program to ensure accesses to shared resources happen in the correct order.
-
-In CUDA, asynchronous execution is made possible through streams, which we will introduce in the next article.
 
 [Next: CUDA Streams](https://github.com/rshipley160/learn-cuda/wiki/CUDA-Streams)
