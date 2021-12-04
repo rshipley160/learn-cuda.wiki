@@ -22,7 +22,7 @@ Next we need to capture the contents of our workflow for the graph, which we can
 ```cuda
     cudaStreamBeginCapture(bMinus, cudaStreamCaptureModeGlobal);
         elementwiseProduct<<<gridSize, BLOCK_SIZE, 0, bMinus>>>(b, b, sol1, NUM_ELEMENTS);
-        elementwiseProduct<<<gridSize, BLOCK_SIZE, 0, bPlus>>>(a, c, -4, sol2, NUM_ELEMENTS);
+        elementscalarProduct<<<gridSize, BLOCK_SIZE, 0, bPlus>>>(a, c, -4, sol2, NUM_ELEMENTS);
         
         //...
 
@@ -41,11 +41,11 @@ Currently, only bMinus is being captured, so to make the stream capture aware th
 ```cuda
     // Fork into bPlus to make stream capture record bPlus activity
     cudaEventRecord(bMinusComplete, bMinus);
-    cudaStreamWaitEvent(bMinusComplete, bPlus);
+    cudaStreamWaitEvent(bPlus, bMinusComplete);
 
     // Start graph activities
     elementwiseProduct<<<gridSize, BLOCK_SIZE, 0, bMinus>>>(b, b, sol1, NUM_ELEMENTS);
-    elementwiseProduct<<<gridSize, BLOCK_SIZE, 0, bPlus>>>(a, c, -4, sol2, NUM_ELEMENTS);
+    elementScalarProduct<<<gridSize, BLOCK_SIZE, 0, bPlus>>>(a, c, -4, sol2, NUM_ELEMENTS);
 ``` 
 If we did not add these lines that establishes the dependency between bPlus and bMinus __before__ the first kernel in our quadratic solver, the kernels on the bPlus stream would simply run normally when they are encountered instead of being captured as part of the graph.
 
