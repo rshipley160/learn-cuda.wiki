@@ -125,6 +125,8 @@ float asyncDoubleMatrix(int rows, int cols, int vectorLength) {
 }
 ```
 
+### Creating Streams
+
 Now all we have to do is create a second stream for the second kernel to run on, and then tell it to actually run on that stream. We also have to do some cleanup afterwards but we'll get to that later.
 
 ```cuda
@@ -133,6 +135,8 @@ Now all we have to do is create a second stream for the second kernel to run on,
 ```
 
 These two lines are the first steps to using streams in any CUDA program. Before a stream is valid, it must be declared as type `cudaStream_t` and then it must be initialized using a stream allocation function, in this case `cudaStreamCreate`. Failing to initialize a stream before attempting to run a task on it will likely cause your program to crash.
+
+### Launching Kernels On Streams
 
 With our stream initialized, we can make two other minor modifications in order to get our asynchronous function up and running.  
 In both launches of our secondary multiplication kernel, we need add two more parameters within the triple angled brackets:
@@ -144,7 +148,7 @@ The third value, 0, sets the amount of shared memory we would like the kernel to
 
 The fourth value is where we can specify the stream that we want the kernel to run on. By default, every kernel runs on stream 0, but you can designate the kernel to run on any other stream you have created simply by passing the intended stream as the fourth parameter to the kernel configuration, in this case `secondStream`.
 
-## Stream Cleanup 
+### Stream Cleanup 
 
 One other change we have to make is the addition of a call to `cudaStreamSynchronize`:
 ```cuda
@@ -242,6 +246,8 @@ float asyncDoubleMatrix(int rows, int cols, int vectorLength) {
 }
 ```
 
+### Creating Events
+
 As with streams, the first thing we have to do is declare our `cudaEvent_t` objects and initialize them with `cudaEventCreate` to actually allocate an object to use any time we reference our events. In this case our events are named clockStart and clockStop because we will be using them to signal when we want to start and stop the timer for our memory transfers.
 
 ```cuda
@@ -249,6 +255,8 @@ As with streams, the first thing we have to do is declare our `cudaEvent_t` obje
     cudaEventCreate(&clockStart);
     cudaEventCreate(&clockStop);
 ``` 
+
+### Recording Events
 
 Next we mark the point in the execution of the stream that we want each event to be recorded as well as the stream we want each to be recorded under. In this case, we just pass the event name to the record function because we want it to be recorded in the default stream, but if we wanted the events to be recorded in a different stream, we would pass that stream as the second parameter to the record function.
 
@@ -265,6 +273,8 @@ Next we mark the point in the execution of the stream that we want each event to
 ```
 
 It's important to note that the recording of clockStop happens after the second stream has been synchronized. This forces us to wait until both of the streams have finished processing. If we were to instead record clockStop in `secondStream` before the synchronization, it is likely that the time we record would be faster than the true time it takes to perform both matrix products, since the only operation we can be sure has completed is the multiplication on the stream. Similarly, recording clockStop on the default stream before the synchronization would only ensure that the task on the default stream has been completing. Only recording the event after the second stream has been synchronized with the recording stream ensures that both have completed before proceeding.
+
+### Reading Time Between Events
 
 ```cuda
     cudaEventSynchronize(clockStop);
