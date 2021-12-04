@@ -37,15 +37,19 @@ For our purposes, global capture mode is sufficient because we are not using the
 
 If we were converting a single-stream workflow into a graph, we would already be done - the work done by the stream would be directly captured and transformed into a graph that can then be "compiled" into an executable workflow. However, because we have multiple streams, we have to somehow signal to the stream capture that it needs to capture multiple streams, and we also have to ensure that all of the streams captured are able to complete before the capture ends.
 
-The first of these tasks is already taken care of: the capture is already made aware of the `bPlus` stream because the stream it is capturing (`bMinus`) has to wait on an event in the bPlus stream to complete an event before it can complete all of its tasks.
+Currently, only bMinus is being captured, so to make the stream capture aware that bMinus interacts bPlus, we are going to record an event on the bMinus stream that we will then have the bPlus stream wait on. This process of "forking" bMinus into bPlus is crucial to ensuring that the whole series of events is captured accurately.
 ```cuda
-        elementwiseSqrt<<<gridSize, BLOCK_SIZE, 0, bPlus>>>(sol1, tmp, NUM_ELEMENTS);
-        cudaEventRecord(bPlusComplete, bPlus);
+    // Fork into bPlus to make stream capture record bPlus activity
+    cudaEventRecord(bMinusComplete, bMinus);
+    cudaStreamWaitEvent(bMinusComplete, bPlus);
 
-        cudaStreamWaitEvent(bMinus, bPlusComplete); // Capture records bPlus because of this dependency
-        elementwiseDifference<<<gridSize, BLOCK_SIZE, 0, bMinus>>>(b, tmp, sol1, NUM_ELEMENTS);
+    // Start graph activities
+    elementwiseProduct<<<gridSize, BLOCK_SIZE, 0, bMinus>>>(b, b, sol1, NUM_ELEMENTS);
+    elementwiseProduct<<<gridSize, BLOCK_SIZE, 0, bPlus>>>(a, c, -4, sol2, NUM_ELEMENTS);
 ``` 
-The dependency on bPlus means it automatically gets captured when bMinus does, however it does not mean that the capture will wait on it to complete. The capture process is only synchronous with respect to the stream passed to the function that starts the capture, not any of the other streams that may get captured because of dependencies in the original stream. So, to ensure that the bPlus stream finishes before the capture ends, we record another `bPlusComplete` event after all of bPlus's tasks are complete, and add a waitEvent call on the bMinus stream just before the capture completes:
+If we did not add these lines that establishes the dependency between bPlus and bMinus __before__ the first kernel in our quadratic solver, the kernels on the bPlus stream would simply run normally when they are encountered instead of being captured as part of the graph.
+
+Similarly, the stream capture also looks for the latest dependency bMinus has on bPlus so that it can stop recording bPlus activity as soon as possible, so to ensure all of bPlus's activities are captured, we have bMinus wait on bPlus's complete event before ending the stream capture.
 ```cuda
     elementwiseQuotient<<<gridSize, BLOCK_SIZE, 0, bMinus>>>(sol1, a, 0.5, sol1, NUM_ELEMENTS);
     elementwiseQuotient<<<gridSize, BLOCK_SIZE, 0, bPlus>>>(sol2, a, 0.5, sol2, NUM_ELEMENTS);
@@ -55,25 +59,33 @@ The dependency on bPlus means it automatically gets captured when bMinus does, h
     cudaStreamEndCapture(bMinus, &quadraticGraph);
 ```
 
+This ensures that all of the tasks given to bPlus are captured within the stream. If we were to remove the beginning or ending event synchronization calls, then some of bPlus's tasks would not get captured and instead would just be run normally at the same time bMinus is being captured, meaning that the graph doesn't actually execute the entire workflow.
+
 ### Creating a Graph Executable
 
-After we have captured the workflow that our graph should contain, we can "compile" our graph template into an executable version via `cudaGraphInstantiate`
+After we have captured the workflow that our graph should contain, we can "compile" our graph template into an executable version via
 ```cuda
 cudaGraphInstantiate(&graphExecutable, quadraticGraph, NULL, NULL, 0);
 ```
 As you will probably recognize, the first two parameters are our executable graph object and the graph template. The remaining three parameters are reserved for a graph error node, a diagnostic character buffer, and the size of that buffer. To keep this example simple, those elements have been omitted, but in a production environment it is always recommended to include them. You can find out more about them from the [cudaGraphInstantiate documentation](https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__GRAPH.html#group__CUDART__GRAPH_1gb25beab33abe4b2d13edbb6e35cb72ff).
 
 ### Launching a Graph
-With our executable graph in hand, we can now launch this workflow a limitless amount of times. Let's launch the executable graph just once, using the same stream as the graph was captured on: 
+With our executable graph in hand, we can now launch this workflow a limitless amount of times. Executable graphs are not limited to running on the streams that were part of the initial capture. In fact, we are going to destroy the original bPlus and bMinus streams just to ensure that they no longer exist, and then we'll launch our graph on a brand new stream.
 ```cuda
-cudaGraphLaunch(graphExecutable, bMinus);
+cudaStreamDestroy(bMinus);
+cudaStreamDestroy(bPlus);
+
+cudaStream_t newStream;
+cudaStreamCreate(&newStream);
+
+cudaGraphLaunch(graphExecutable, newStream);
 ```
 
-Finally, we must clean up our graph objects just like a stream or any other CUDA type, using their respective destroy methods. Note that we synchronize the stream the graph is operating on before destroying the executable graph to ensure that the graph has completed its work first.
+Finally, we must clean up our graph objects just like a stream or any other CUDA type, using their respective destroy methods. Note that we synchronize the primary stream the graph is operating on before destroying the executable graph to ensure that the graph has completed its work first.
 ```cuda
     cudaGraphDestroy(quadraticGraph);
     
-    cudaStreamSynchronize(bMinus);
+    cudaStreamSynchronize(newStream);
     cudaGraphExecDestroy(graphExecutable);
 ```
 
