@@ -58,7 +58,7 @@ First, let's just lay out our kernels in sequential order:
 ```
 // Concurrent
 elementwiseProduct<<<gridSize, BLOCK_SIZE>>>(b, b, sol1, NUM_ELEMENTS);
-elementwiseProduct<<<gridSize, BLOCK_SIZE>>>(a, c, -4, sol2, NUM_ELEMENTS);
+elementScalarProduct<<<gridSize, BLOCK_SIZE>>>(a, c, -4, sol2, NUM_ELEMENTS);
 
 // Wait on product calculations to complete
 elementwiseSum<<<gridSize, BLOCK_SIZE>>>(sol1, sol2, sol1, NUM_ELEMENTS);
@@ -91,7 +91,7 @@ With our streams created, we can now make all of the tasks we identified as conc
 ```cuda
     // Concurrent
     elementwiseProduct<<<gridSize, BLOCK_SIZE, 0, bMinus>>>(b, b, sol1, NUM_ELEMENTS);
-    elementwiseProduct<<<gridSize, BLOCK_SIZE, 0, bPlus>>>(a, c, -4, sol2, NUM_ELEMENTS);
+    elementScalarProduct<<<gridSize, BLOCK_SIZE, 0, bPlus>>>(a, c, -4, sol2, NUM_ELEMENTS);
 
     // Wait on product calculations to complete
     elementwiseSum<<<gridSize, BLOCK_SIZE, 0, bPlus>>>(sol1, sol2, sol1, NUM_ELEMENTS);
@@ -118,7 +118,7 @@ First, we have to record an event that occurs __after__ the bMinus stream has co
 ```cuda
     // Concurrent
     elementwiseProduct<<<gridSize, BLOCK_SIZE, 0, bMinus>>>(b, b, sol1, NUM_ELEMENTS);
-    elementwiseProduct<<<gridSize, BLOCK_SIZE, 0, bPlus>>>(a, c, -4, sol2, NUM_ELEMENTS);
+    elementScalarProduct<<<gridSize, BLOCK_SIZE, 0, bPlus>>>(a, c, -4, sol2, NUM_ELEMENTS);
     cudaEventRecord(bMinusComplete, bMinus); // Signal bMinus completion of product kernel
 ```
 
@@ -154,7 +154,7 @@ All in all, our program driver code now looks a bit like this:
 
     // Concurrent
     elementwiseProduct<<<gridSize, BLOCK_SIZE, 0, bMinus>>>(b, b, sol1, NUM_ELEMENTS);
-    elementwiseProduct<<<gridSize, BLOCK_SIZE, 0, bPlus>>>(a, c, -4, sol2, NUM_ELEMENTS);
+    elementScalarProduct<<<gridSize, BLOCK_SIZE, 0, bPlus>>>(a, c, -4, sol2, NUM_ELEMENTS);
     cudaEventRecord(bMinusComplete, bMinus); // Signal bMinus completion of product kernel
 
     // Wait on product calculations to complete
