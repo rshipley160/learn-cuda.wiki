@@ -48,3 +48,5 @@ Another important note is on the topic of actually _using_ the memory that has b
         printf("%d ",h_array[i]);
 ```
 That completes this tutorial on asynchronous memory transfers. If you want to see the fully assembled example program, you can check it out [here](https://github.com/rshipley160/learn-cuda/blob/main/Asynchronous%20Memory%20Transfers/async_memory.cu). Otherwise, continue on to the next article where we'll take a look at the potential of using multiple streams for completing multiple asynchronous tasks at once.  
+
+[Next: CUDA Graphs](https://github.com/rshipley160/learn-cuda/wiki/CUDA-Graphs)
