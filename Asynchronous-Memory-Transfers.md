@@ -17,7 +17,7 @@ Let's take a second look at a typical host-device memory transfer, and then we'l
     cudaMemcpy(h_array, d_array, sizeof(int)*NUM_ELEMENTS, cudaMemcpyDeviceToHost);
 ```
 
-Here we are allocating a host and device array, filling the device array with 1s using the `array_fill_1D` kernel we made in the last tutorial, and finally copying the contents of the device array to the host array using the synchronous mem-copy function we are already familiar with.
+Here we are allocating a host and device array, filling the device array with 1s using a simple kernel we have used previously, and finally copying the contents of the device array to the host array using the synchronous mem-copy function we are already familiar with.
 
 The first step we are going to have to take is replacing our normal host array initialization
 ```cuda
@@ -36,7 +36,7 @@ After that the only thing we have to do is create a stream
     cudaStream_t stream;
     cudaStreamCreate(&stream);
 ```
-And then modify out call to `cudaMemcpy` to instead be a `cudaMemcpyAsync` using our newly created stream.
+And then modify our call to `cudaMemcpy` to instead be a `cudaMemcpyAsync` using our newly created stream.
 ```cuda
     cudaMemcpyAsync(h_array, d_array, sizeof(int)*NUM_ELEMENTS, cudaMemcpyDeviceToHost, stream);
 ```
