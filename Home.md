@@ -23,8 +23,8 @@ Welcome to the knowledge base. All you need to get started is a CUDA-enabled dev
 7. Performance Experiment: Event-Based Synchronization vs Explicit Synchronization
 8. [CUDA Graphs](https://github.com/rshipley160/learn-cuda/wiki/CUDA-Graphs)  
     a. [Creating graphs with stream capture](https://github.com/rshipley160/learn-cuda/wiki/Creating-graphs-with-stream-capture)  
-    b. [Creating graphs explicitly](https://github.com/rshipley160/learn-cuda/wiki/Creating-graphs-explicitly)
-    c. Synchronization and dependencies inside graphs  
+    b. [Creating graphs explicitly](https://github.com/rshipley160/learn-cuda/wiki/Creating-graphs-explicitly)  
+    c. Synchronization inside graphs
     d. [Using Host Functions with Graphs & Streams](https://github.com/rshipley160/learn-cuda/wiki/Using-Host-Functions-with-Graphs-&-Streams)  
     e. Graph node glossary
 9. Performance Experiment: Graphs vs Streams vs Synchronous Kernels
