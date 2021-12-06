@@ -134,7 +134,7 @@ For convenience, this information has been saved to [results.csv](https://github
 
 Now that we have our experiment data set, which contains the time (in seconds) for each type of memory transfer to complete, let's determine an approximate bandwidth for each of the transfer types.
 
-For this purpose, a Jupyter notebook containing ready-to-run Python data visualization code has been provided which takes the run times and calculates bandwidth using the formula below before creating box and bar plots showing the bandwidths of each memory transfer type.
+For this purpose, a small bit of Python data visualization code has been provided which takes the run times and calculates bandwidth using the formula below before creating box and bar plots showing the bandwidths of each memory transfer type, available [here](https://github.com/rshipley160/learn-cuda/blob/main/Performance%20Experiment%20-%20On-GPU%20vs%20Off-GPU%20Bandwidth/GPU%20Bandwidth%20Visualizations.ipynb).
 
 We can calculate bandwidth according to the formula `bandwidth = memoryAmt * numTransfers / runTime`, where `memoryAmt` is the amount transferred in bytes and the result is also in terms of bytes. In this case we translate bandwidth into terms of GiB by dividing the inital bandwidth amount by 2^30, which is the number of bytes in a GiB.
 
