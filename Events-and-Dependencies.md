@@ -177,4 +177,4 @@ It should be noted that the final kernel in each stream does not need to be expl
 
 Feel free to [check out the full example](https://github.com/rshipley160/learn-cuda/blob/main/Events%20and%20Dependencies/quadratic_solver.cu) on your own to get a better feel for how the synchronization works, but otherwise this tutorial is complete. Check out the next article to see what kind of performance gains event-based synchronization can offer over the other methods we have learned.
 
-[Previous: Performance Experiment: Event Based Synchronization vs Explicit Synchronization](https://github.com/rshipley160/learn-cuda/wiki/Performance-Experiment:-Event-Based-Synchronization-vs-Explicit-Synchronization)
+[Previous: Performance Experiment: Event Based Synchronization vs Explicit Synchronization](https://github.com/rshipley160/learn-cuda/wiki/Performance-Experiment:-Synchronization-Methods)
