@@ -1,3 +1,5 @@
+[Previous: Events and Dependencies](https://github.com/rshipley160/learn-cuda/wiki/Events-and-Dependencies)
+
 In this experiment, we will pitting three synchronization methods against each other in an effort to determine which method offers the best performance.  
 
 To do this, we will be modifying the quadratic equation solver we created in the last tutorial so that it contains three functions that solve the quadratic formula: one which uses events (existing method), one which uses stream synchronization, and one which uses device synchronization.
