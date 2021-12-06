@@ -20,7 +20,7 @@ Welcome to the knowledge base. All you need to get started is a CUDA-enabled dev
 4. [Performance Experiment: Multi-stream Parallelism](https://github.com/rshipley160/learn-cuda/wiki/Performance-Experiment:-Multi-Stream-Parallelism)
 5. [Basic Synchronization Methods](https://github.com/rshipley160/learn-cuda/wiki/Basic-Synchronization-Methods)
 6. [Events and Dependencies](https://github.com/rshipley160/learn-cuda/wiki/Events-and-Dependencies)
-7. Performance Experiment: Event-Based Synchronization vs Explicit Synchronization
+7. [Performance Experiment: Synchronization Methods](https://github.com/rshipley160/learn-cuda/wiki/Performance-Experiment:-Synchronization-Methods)
 8. [CUDA Graphs](https://github.com/rshipley160/learn-cuda/wiki/CUDA-Graphs)  
     a. [Creating graphs with stream capture](https://github.com/rshipley160/learn-cuda/wiki/Creating-graphs-with-stream-capture)  
     b. [Creating graphs explicitly](https://github.com/rshipley160/learn-cuda/wiki/Creating-graphs-explicitly)  
