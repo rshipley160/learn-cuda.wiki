@@ -1,3 +1,5 @@
+[Previous: Using host functions in graphs and streams](https://github.com/rshipley160/learn-cuda/wiki/Using-host-functions-with-graphs-and-streams)
+
 ## Functional Nodes
 
 ### Child Graph Nodes
