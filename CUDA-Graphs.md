@@ -1,4 +1,4 @@
-[Previous: Performance Experiment: Event Based Synchronization vs Explicit Synchronization](https://github.com/rshipley160/learn-cuda/wiki/Performance-Experiment:-Event-Based-Synchronization-vs-Explicit-Synchronization)  
+[Previous: Performance Experiment: Synchronization Methods](https://github.com/rshipley160/learn-cuda/wiki/Performance-Experiment:-Synchronization-Methods)  
 
 So far in the second half of this tutorial series, we have learned about asynchronous execution, how to achieve it using streams, how to avoid data hazards using various methods of synchronization, and how to set up a chain of dependencies between operations using events, as well as when the use of each is appropriate and the various benefits that each can offer. Now we are ready to introduce yet another form of GPU computing that builds on all of these concepts while being entirely different: graphs.  
 
