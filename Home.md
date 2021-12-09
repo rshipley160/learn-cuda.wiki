@@ -26,5 +26,5 @@ Welcome to the knowledge base. All you need to get started is a CUDA-enabled dev
     b. [Creating graphs explicitly](https://github.com/rshipley160/learn-cuda/wiki/Creating-graphs-explicitly)  
     c. [Using host functions with graphs & streams](https://github.com/rshipley160/learn-cuda/wiki/Using-host-functions-with-graphs-and-streams)  
     d. [Graph node glossary](https://github.com/rshipley160/learn-cuda/wiki/Graph-node-glossary)
-9. Performance Experiment: Graphs vs Streams vs Synchronous Kernels
-10. Performance Experiment: Increasing the Amount of Graph Nodes
+9. [Performance Experiment: Graphs vs Streams vs Synchronous Kernels](https://github.com/rshipley160/learn-cuda/wiki/Performance-Experiment:-Graphs-vs-Streams-vs-Synchronous-Kernels)
+10. [Performance Experiment: Graph Length](https://github.com/rshipley160/learn-cuda/wiki/Graph-Length)
