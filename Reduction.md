@@ -34,6 +34,6 @@ If you're a bit confused by this talk of race conditions and synchronization, fe
   
 Another thing to note about this kernel is that it is somewhat fragile - it only works for arrays of even sizes, and is limited to only a few hundred elements since it is bound by the number of threads that can fit in a single block. More robust reduction algorithms can and do exist, but there is much more to dig in to in those versions than could appropriately be covered at this level.
 
-The rest of the one-block reduction program is pretty simple, so we won't go into detail here, but it can be found [here](https://github.com/rshipley160/learn-cuda/blob/main/Common%20Parallel%20Applications/block_add_reduce.cu) if you want to run it for yourself.
+The rest of the one-block reduction program is pretty simple, so we won't go into detail here, but it can be found [here](https://github.com/rshipley160/learn-cuda/blob/main/Reduction/block_add_reduce.cu) if you want to run it for yourself.
 
 [Next: Matrix Multiplication](Matrix-Multiplication)
