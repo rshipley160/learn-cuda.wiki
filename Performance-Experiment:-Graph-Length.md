@@ -1,4 +1,4 @@
-[Previous: Performance Experiment: Graphs vs Streams vs Synchronous Kernels]
+[Previous: Performance Experiment: Graphs vs Streams vs Synchronous Kernels](https://github.com/rshipley160/learn-cuda/wiki/Performance-Experiment:-Graphs-vs-Streams-vs-Synchronous-Kernels)
 
 In this experiment, we are going to test the hypothesis that the completion time of an iterative process will get shorter the more of its iterations are built into a graph. For example, if we are going to perform a task 64 times, we would expect that a graph which has 16 of those iterations built into it (that is repeated 4 times) would complete the task faster than one which only has a single iteration built in that is repeated 64 times.
 
