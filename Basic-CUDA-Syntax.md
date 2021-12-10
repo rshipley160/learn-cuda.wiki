@@ -106,4 +106,4 @@ You can [download and run](https://github.com/rshipley160/learn-cuda/blob/main/B
   
 You may notice that the program has no output, and that is because we can't print the contents of our array due to it being stored on the GPU. If you want reassurance that the kernel is working, you can also check out the version that [prints the contents of the array before and after the kernel runs.](https://github.com/rshipley160/learn-cuda/blob/main/Basic%20CUDA%20Syntax/basic_cuda_syntax_print.cu)
 
-[Next: Memory Management on the GPU](https://github.com/rshipley160/learn-cuda/wiki/Memory-Management-on-the-GPU)
+[Next: Memory Management on the GPU](https://github.com/rshipley160/learn-cuda/wiki/Using-CUDA-Memory)
