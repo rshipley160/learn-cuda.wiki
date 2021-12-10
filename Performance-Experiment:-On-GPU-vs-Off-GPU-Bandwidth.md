@@ -17,7 +17,7 @@ To ensure our testing is accurate, we should also repeat each timing test a numb
 
 ## Code
 
-Because the testing process is essentially the same for each memory transfer type, only a single transfer test will be discussed in detail, but you can look at the entire memory timing program [here](https://github.com/rshipley160/learn-cuda/blob/main/Performance%20Experiment:%20On-GPU%20vs%20Off-GPU%20Bandwidth/memory_transfer_timer.cu).  
+Because the testing process is essentially the same for each memory transfer type, only a single transfer test will be discussed in detail, but you can look at the entire memory timing program [here](https://github.com/rshipley160/learn-cuda/blob/main/Performance%20Experiment%20-%20On-GPU%20vs%20Off-GPU%20Bandwidth/memory_transfer_timer.cu).  
 
 Let's look at the portions of code that time the GPU-CPU pinned memory transfer. First, here's our driver code:
 ```cuda
@@ -128,7 +128,7 @@ pinnedDtoH,128,MB,1,11.680608,11.608160,11.739264,12.016480,11.996864,12.033216,
 unifiedMemcpy,128,MB,1,18.262560,18.268831,18.123360,17.547104,18.448736,18.231968,19.074432,18.911808,19.994112,17.838465
 ```
 
-For convenience, this information has been saved to [results.csv](https://github.com/rshipley160/learn-cuda/blob/main/Performance%20Experiment:%20On-GPU%20vs%20Off-GPU%20Bandwidth/results.csv) which is available in the folder for this experiment in the repository.
+For convenience, this information has been saved to [results.csv](https://github.com/rshipley160/learn-cuda/blob/main/Performance%20Experiment%20-%20On-GPU%20vs%20Off-GPU%20Bandwidth/results.csv) which is available in the folder for this experiment in the repository.
 
 ## Analysis
 
