@@ -1,3 +1,5 @@
+[Previous: Graph node glossary](https://github.com/rshipley160/learn-cuda/wiki/Graph-node-glossary)
+
 In this experiment, we are going to benchmark the performance of synchronous kernels, streams, and graphs on our quadratic equation solver workflow (introduced [here](https://github.com/rshipley160/learn-cuda/wiki/Events-and-Dependencies)) to get an idea of how much performance we can gain from asynchronous workflows like graphs and streams relative to a fully synchronous GPU workflow. In the end we will be comparing performance of a stream-based workflow using events, since that was found to be the most efficient form of stream-based execution in an [earlier experiment](https://github.com/rshipley160/learn-cuda/wiki/Performance-Experiment:-Synchronization-Methods), a graph created using stream capture, a graph created explicitly, and a fully synchronous workflow as a control.
 
 To do this, we will start by copying the graph-building code for each type of graph into two separate functions, each of which accept parameters specifying the memory locations to use and the size of the problem. The first one is the explicit graph built in [this tutorial](https://github.com/rshipley160/learn-cuda/wiki/Creating-graphs-explicitly).
@@ -152,3 +154,5 @@ First let's acknowledge the obvious: graphs came out on top, regardless of which
 In second, (or possibly third, depending on how you count it) we have synchronous execution. How was it able to come in second? After all, it had to complete all of its tasks sequentially, while the other two have the benefit of concurrency to reduce their completion times.
 
 The answer here likely lies in the same vein as the motivation for using graphs: kernel launch and synchronization overheads. While every synchronous kernel is launched separately and thus has its own overhead cost that is higher than when using graphs, it comes out on top of the multi-stream version because that requires even more API calls to ensure that the algorithm is executed properly. Without using a graph to mitigate those overheads, they quickly add up so that the event-synchronized version becomes more costly than doing it all synchronously.
+
+[Next: Performance Experiment: Graph Length](https://github.com/rshipley160/learn-cuda/wiki/Performance-Experiment:-Graph-Length)
