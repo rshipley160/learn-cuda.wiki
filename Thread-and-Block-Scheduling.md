@@ -169,4 +169,4 @@ If you've read and understood this far, congrats! You've made through one of the
 
 To the see the configuration and indexing of 1D, 2D, and 3D kernels in action, [check out the example program](https://github.com/rshipley160/learn-cuda/blob/main/Thread%20and%20Block%20Scheduling/thread_config.cu) made to accompany this tutorial.
 
-[Next: Common Parallel Applications](https://github.com/rshipley160/learn-cuda/wiki/Common-Parallel-Applications)
+[Next: Reduction](https://github.com/rshipley160/learn-cuda/wiki/Reduction)
