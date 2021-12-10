@@ -1,3 +1,5 @@
+[Previous: Reduction](https://github.com/rshipley160/learn-cuda/wiki/Reduction)
+
 Parallel matrix arithmetic is one of the foundational operations of GPU computing and has its roots all the way back in the earliest stages of GPU computing when the sole task of a GPU was to convert 3D shapes into sets of 2D triangles to render on a screen.  
 In this example, we are going to use CUDA to multiply two matrices _A_ (which will be an _i_ x _m_ matrix) and _B_ (which will be an _m_ x _j_ matrix). The resulting matrix _C_ will be an _i_ x _j_ matrix.
 
