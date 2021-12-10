@@ -1,4 +1,4 @@
-[Previous: Common Parallel Applications-Matrix Multiplication](https://github.com/rshipley160/learn-cuda/wiki/Matrix-Multiplication)
+[Previous: Matrix Multiplication](https://github.com/rshipley160/learn-cuda/wiki/Matrix-Multiplication)
 
 So far, all of the GPU kernels we have run have been _synchronous_ to one another, meaning that if we were to launch three kernels in a row, they would all be completed sequentially, one after the other until the entire set of tasks that have been sent to the GPU have been completed.
 
