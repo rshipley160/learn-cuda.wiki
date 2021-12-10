@@ -1,4 +1,4 @@
-[Previous: Creating graphs using stream capture](https://github.com/rshipley160/learn-cuda/wiki/Creating-graphs-using-stream-capture)
+[Previous: Creating graphs with stream capture](https://github.com/rshipley160/learn-cuda/wiki/Creating-graphs-with-stream-capture)
 
 In the last article we built our first graph using the stream capture process created by NVIDIA to allow developers to quickly transition their stream-based workflows to graphs via the stream capture process. In doing so, we discovered a couple of the quirks of the process and learned that, while graphs can be built by capturing the stream workflow, one must be very careful about how that workflow is laid out in order for it to be recorded properly.
 
