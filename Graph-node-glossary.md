@@ -183,3 +183,5 @@ cudaEventCreate(&event);
 cudaGraph_t eventWait;
 cudaGraphAddEventWaitNode(&eventWait, graph, NULL, 0, event);
 ```
+
+[Next: Performance Experiment: Graphs vs Streams vs Synchronous Kernels](https://github.com/rshipley160/learn-cuda/wiki/Performance-Experiment:-Graphs-vs-Streams-vs-Synchronous-Kernels)
