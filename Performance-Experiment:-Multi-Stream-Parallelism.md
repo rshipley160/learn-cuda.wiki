@@ -158,3 +158,5 @@ Overall, there are three big takeaways from this data:
 1. Using asynchronous execution in your CUDA programs can greatly improve performance  
 2. The speedup gained by using multiple streams usually diminishes as the number of streams increases
 3. The amount of streams used should take into account the size of the problem they are being used on
+
+[Next: Basic Synchronization Methods](https://github.com/rshipley160/learn-cuda/wiki/Basic-Synchronization-Methods)
