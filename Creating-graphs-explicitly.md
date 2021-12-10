@@ -205,4 +205,4 @@ Running a graph built using the exposed API is no different from running a graph
 ```
 Now that you have built your first graphs using both stream capture and the explicit API, you are ready to move on to more advanced graph knowledge and start implementing your algorithms efficiently using graphs.
 
-[Next: Synchronization inside graphs](https://github.com/rshipley160/learn-cuda/wiki/Synchronization-inside-graphs)
+[Next: Using host functions with graphs and streams](https://github.com/rshipley160/learn-cuda/wiki/Using-host-functions-with-graphs-and-streams)
