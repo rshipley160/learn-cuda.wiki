@@ -9,8 +9,7 @@ In this article, we're going to take advantage of asynchronous processing to per
 For this problem, we will use the same matrix multiplication kernel introduced in the [matrix multiplication tutorial](https://github.com/rshipley160/learn-cuda/wiki/Matrix-Multiplication). In case you didn't read that tutorial or need a refresher, here are the basics of the algorithm we're going to be using:  
 - The kernel is launched using 2D blocks and grids  
 - Each thread corresponds to a single element in the output matrix  
-- The x and y index of each thread are used to the row and column of the output  
-- That in turn determine the input values to use  
+- The x and y index of each thread are used to locate the row and column of the input and output values 
 - Each thread computes and stores the dot product of each individual row/column combination  
 
 ## Synchronous Execution
