@@ -2,7 +2,7 @@
 
 So far, all of the GPU kernels we have run have been _synchronous_ to one another, meaning that if we were to launch three kernels in a row, they would all be completed sequentially, one after the other until the entire set of tasks that have been sent to the GPU have been completed.
 
-_Asynchronous_ programs do not have such restrictions. When we launch kernels _asynchronously_, they do not have to wait on one another to complete and can run in parallel with one another. Another __very effective__ use of concurrent GPU usage is asynchronous memory transfer, which is covered in more detail in the next article.
+_Asynchronous_ programs do not have such restrictions. When we launch kernels _asynchronously_, they do not have to wait on one another to complete and can run in parallel with one another. Another __very effective__ use of concurrent GPU usage is asynchronous memory transfer, which is covered in more detail in a [later article](https://github.com/rshipley160/learn-cuda/wiki/Asynchronous-Memory-Transfers).
 
 <p align="center">
 <img src="https://github.com/rshipley160/learn-cuda-images/blob/main/Intro%20to%20Asynchronous%20Computing/sync-vs-async.png" height="400px"/>
