@@ -7,7 +7,7 @@ Addition is an example of an associative function, because (4 + 2) + 6 = 4 + (2 
 ## How Reductions Work
 At its most basic, a reduction is completed by a group of threads which are operating on a set of shared elements. At each step of the reduction, half of the threads will apply the associative reduction function to their element in the array and another element in the array. The other element's position is determined by the orientation of the reduction, but regardless of the order in which the reduction is performed, the number of active elements remaining is halved after each pass of the reduction algorithm.
 <p align="center">
-<img src="https://www.researchgate.net/profile/Paul-Albuquerque/publication/317592675/figure/fig1/AS:526190487904256@1502464996912/Example-of-a-parallel-reduction-at-block-level-courtesy-NVIDIA.png"/>
+<img src="https://github.com/rshipley160/learn-cuda-images/blob/c7cbe5065acf3ba028e2643c48898c84c0a3e5a4/Thread%20and%20Block%20Scheduling/reduction.png"/>
 </p>
 The image above shows the typical reduction process as it applies to threads within a single block: Each thread combines two elements, which are determined by the thread's ID, into a single element which is stored in the position of the left operand to the reduction function. The process then repeats with half as many threads as before until only a single thread is left, at which point the answer to the reduction is stored at element 0 in the array or other data structure the reduction was performed on.  
   
